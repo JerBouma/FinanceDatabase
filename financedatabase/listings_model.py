@@ -826,8 +826,12 @@ def get_listing_ranks(lazy: pl.LazyFrame, main_venues: list[str]) -> pl.DataFram
         .cast(pl.Int32)
         .alias("_listings")
     )
+    # Without a home the name may join unrelated funds ('Bitcoin ETF', 'Bitcoin Fund
+    # ETF'), so the ISIN, which identifies the instrument, counts its exchanges.
     frame = frame.with_columns(
-        pl.when(pl.col("_isin").is_not_null())
+        pl.when(pl.col("_isin").is_not_null() & pl.col("_home").is_null())
+        .then(listed_exchange.n_unique().over("_isin").cast(pl.Int32).clip(1))
+        .when(pl.col("_isin").is_not_null())
         .then(pl.col("_listings").max().over("_isin", "_home"))
         .otherwise(pl.col("_listings"))
         .alias("listings")

@@ -228,6 +228,30 @@ def test_lines_without_a_home_are_never_receipts() -> None:
     assert ranks["primary_listing"].all()
 
 
+def test_funds_without_a_home_count_the_exchanges_of_their_isin() -> None:
+    """Test that funds sharing a generic name are not counted as one fund's listings."""
+    rows = [
+        ("EBIT.TO", "Bitcoin ETF", "TOR", None, "CA30053N1033", "CAD"),
+        ("EBIT-U.TO", "Bitcoin ETF", "TOR", None, "CA30053N1033", "USD"),
+        ("BBIT.SW", "Bitcoin ETF", "EBS", None, "CH1593447597", "CHF"),
+        ("SPY", "SPDR S&P 500 ETF", "PCX", None, "US78462F1030", "USD"),
+        ("SPY5.L", "SPDR S&P 500 UCITS ETF", "LSE", None, "IE00B6YX5C33", "USD"),
+        ("SPY5.DE", "SPDR S&P 500 UCITS ETF", "GER", None, "IE00B6YX5C33", "EUR"),
+    ]
+    lazy = pl.DataFrame(
+        rows,
+        schema={
+            column: pl.String
+            for column in ["symbol", "name", "exchange", "country", "isin", "currency"]
+        },
+        orient="row",
+    ).lazy()
+    ranks = listings_model.get_listing_ranks(lazy, ["TOR", "EBS", "PCX", "LSE"])
+    listings = dict(zip(ranks["symbol"], ranks["listings"]))
+    assert listings["EBIT-U.TO"] == listings["BBIT.SW"] == 1
+    assert listings["SPY5.L"] == listings["SPY5.DE"] == 2
+
+
 def test_largest_home_market_abroad_ignores_foreign_lines() -> None:
     """Test that a venue full of foreign lines does not outrank a larger home market."""
     french = [(f"FR{i}.PA", f"French {i} SA", "PAR", "France", None) for i in range(30)]
