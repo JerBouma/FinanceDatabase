@@ -58,6 +58,7 @@ class Listing:
     family: str = ""
     abbreviated: bool = False  # the exchange only publishes a short name
     figi_exchange: str = ""  # OpenFIGI exchange code when not the suffix's own
+    website: str = ""
 
 
 @dataclass
@@ -645,6 +646,50 @@ def get_jpx_download_url() -> str:
     return "https://www.jpx.co.jp" + match.group(1)
 
 
+# CSE securities that are listed; delisted ones stay on its list for a while.
+CSE_LISTED = {"Active", "Suspended", "Halted Pending Fundamental Change"}
+
+
+def get_cse_symbol(code: str) -> str:
+    """
+    CSE symbol in the database's format: BTC.PR.A -> BTC-PA.CN, UAV.X -> UAV-X.CN.
+    """
+    return re.sub(r"\.PR\.([A-Z])$", r"-P\1", code).replace(".", "-") + ".CN"
+
+
+def parse_cse(data: bytes) -> SourceResult:
+    """
+    Shares on the Canadian Securities Exchange, from its list of listed securities.
+    """
+    rows = json.loads(data)["full_list"]
+    require(len(rows) > 300, "CSE list too short")
+    listed = [x for x in rows if x.get("status") in CSE_LISTED]
+    result = SourceResult(
+        official={"CNQ": {get_cse_symbol(x["symbol"]) for x in listed}}
+    )
+    for row in listed:
+        if row.get("security_type") != "Equity":
+            continue
+        website = (row.get("company_website_url") or "").strip()
+        if website and not website.startswith("http"):
+            website = f"https://{website}"
+        listing = Listing(
+            "equities",
+            "CNQ",
+            get_cse_symbol(row["symbol"]),
+            row["security_name"].strip(),
+            row.get("currency") or "CAD",
+            mic="XCNQ",
+            classification=row.get("sector") or "",
+            website=website,
+        )
+        result.listings.append(listing)
+        result.classifications.setdefault("CNQ", {})[
+            listing.symbol
+        ] = listing.classification
+    return result
+
+
 def load_sources() -> dict[str, Callable[[], SourceResult]]:
     """
     Source name -> lazy loader, so one failure stays isolated.
@@ -704,6 +749,12 @@ def load_sources() -> dict[str, Callable[[], SourceResult]]:
                 }
                 for market in NASDAQ_NORDIC_FILES
             }
+        ),
+        "CSE": lambda: parse_cse(
+            fetch(
+                "https://webapi-backup.thecse.com/trading/listed/market/"
+                "security_maintenance.json"
+            )
         ),
         "SIX": lambda: parse_six(
             fetch(

@@ -43,6 +43,7 @@ FIGI_EXCHANGES = {
     ".CO": "DC",
     ".HE": "FH",
     ".IC": "IR",
+    ".CN": "CF",
 }
 # Exchanges whose directory gives ISINs, looked up by ISIN rather than ticker.
 FIGI_BY_ISIN = {
@@ -133,7 +134,7 @@ def create_figi_job(listing: Listing) -> tuple[dict, str] | None:
     base = listing.symbol[: match.start()]
     if exchange == "HK":
         base = str(int(base))  # OpenFIGI uses Hong Kong codes without leading zeros
-    elif exchange in ("CT", "CV"):
+    elif exchange in ("CT", "CV", "CF"):
         if base.endswith("-UN"):
             base = base[:-3] + "-U"  # trust units
         elif "-" in base:

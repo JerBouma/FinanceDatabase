@@ -181,6 +181,7 @@ def apply_source(
                 sector=listing.sector,
                 industry_group=listing.industry_group,
                 industry=listing.industry,
+                website=listing.website,
                 isin=listing.isin,
                 figi=listing.figi,
                 composite_figi=listing.composite_figi,

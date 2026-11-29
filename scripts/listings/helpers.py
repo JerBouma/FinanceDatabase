@@ -46,7 +46,7 @@ def create_session() -> requests.Session:
 SESSION = create_session()
 US_ETF_FILES = {"NMS", "NGM", "NCM", "NYQ", "ASE", "PCX", "BTS"}
 
-SUFFIX = r"\.(?:TO|V|HK|NS|T|AX|KS|KQ|BK|AS|PA|BR|LS|OL|MI|IR|DE|SW|ST|CO|HE|IC)$"
+SUFFIX = r"\.(?:TO|V|HK|NS|T|AX|KS|KQ|BK|AS|PA|BR|LS|OL|MI|IR|DE|SW|ST|CO|HE|IC|CN)$"
 # Instruments with an expiry or maturity date go out of date quickly and are not added.
 DATED_NAME = re.compile(
     r"\bwarrants?\b|\s(?:WTS?|RTS)$|\brights?$|\bsubscription rights?\b"
