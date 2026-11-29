@@ -653,6 +653,43 @@ def test_parse_six_and_nasdaq_nordic_shares() -> None:
     }
 
 
+def test_parse_cse() -> None:
+    """Test the CSE parser: listed shares only, symbols in the database's format."""
+
+    def row(symbol, name, status="Active", kind="Equity", url="www.a.com"):
+        return {
+            "symbol": symbol,
+            "security_name": name,
+            "status": status,
+            "security_type": kind,
+            "currency": "CAD",
+            "sector": "Mining",
+            "company_website_url": url,
+        }
+
+    rows = [
+        row("URB.A", "Urbana Corporation A NV"),
+        row("BTC.PR.A", "Bluesky Digital Assets Corp. Pr A", "Suspended"),
+        row("UAV.X", "Global UAV Technologies Ltd.", url="https://uav.ca"),
+        row("OLD", "Old Corp.", "Delisted"),
+        row("AYR.NT.A.U", "Ayr Wellness Inc.", kind="Debenture"),
+        row("UDA", "Caldwell U.S. Dividend Advantage Fund ETF", kind="ETF"),
+    ]
+    rows += [row(f"P{i}", "Pad Corp.") for i in range(301)]
+    result = sources_model.parse_cse(json.dumps({"full_list": rows}).encode())
+    symbols = [x.symbol for x in result.listings[:3]]
+    assert symbols == ["URB-A.CN", "BTC-PA.CN", "UAV-X.CN"]
+    assert result.listings[0].website == "https://www.a.com"
+    assert result.listings[2].website == "https://uav.ca"
+    assert "OLD.CN" not in result.official["CNQ"]
+    assert {"AYR-NT-A-U.CN", "UDA.CN"} <= result.official["CNQ"]
+    assert {x.symbol for x in result.listings}.isdisjoint({"AYR-NT-A-U.CN", "UDA.CN"})
+    assert result.classifications["CNQ"]["URB-A.CN"] == "Mining"
+    plain = sources_model.Listing("equities", "CNQ", "PAU.CN", "Provenance", "CAD")
+    assert enrichment_model.create_figi_job(plain)[0]["exchCode"] == "CF"
+    assert enrichment_model.create_figi_job(result.listings[0]) is None
+
+
 def test_xetra_link_is_made_absolute(monkeypatch) -> None:
     """Test that a relative Xetra download link resolves against its page."""
     page = b'<a href="/resource/blob/1/t7-xetr-allTradableInstruments.csv">csv</a>'

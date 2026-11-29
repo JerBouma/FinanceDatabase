@@ -98,6 +98,8 @@ Sources (all public, official):
 - SET list of listed companies: Thailand (SET and mai) equities; property and infrastructure
   funds are skipped.
 - TSX / TSXV company directory: Canada equities and ETFs.
+- Canadian Securities Exchange list of listed securities (the data behind thecse.com/listings):
+  CSE shares that are trading, suspended or halted, with the company website CSE lists.
 - Deutsche Börse Xetra all-tradable-instruments file: ETFs, ETCs and shares on Xetra.
 - Euronext ETF list: ETFs on Euronext Amsterdam, Paris, Brussels, Lisbon and Oslo.
 - Euronext equities list: equities on Euronext Amsterdam, Paris, Brussels, Lisbon, Oslo,
@@ -136,7 +138,8 @@ Enrichment of new rows (each step is optional; if it fails, rows are still added
   OpenFIGI types as a warrant or right are left out. A row whose security type contradicts its
   asset class is re-filed. Set `OPENFIGI_API_KEY` for higher rate limits.
 - Sector, industry group and industry from the exchange's own classification (JPX sectors,
-  NSE industries, KRX industries, SET sectors, Nasdaq Nordic sectors), when ≥ 90% of ≥ 10 existing rows with that
+  NSE industries, KRX industries, SET sectors, Nasdaq Nordic sectors,
+  CSE sectors), when ≥ 90% of ≥ 10 existing rows with that
   classification agree.
 - ETF family from the first words of the name, when ≥ 95% of existing ETFs with those words
   share one family.
