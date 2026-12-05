@@ -173,3 +173,100 @@ utility_tools:
 
   - tool_name: "search_instruments"
     description: "Find which instruments exist in the Finance Database by ticker, name or ISIN across all asset classes, with their classification (no prices)."
+
+# Ready-made starts a client can offer: each names the calls to make in order. An empty
+# argument takes its default; prompt_rules is added to the end of every prompt.
+prompt_rules: >-
+  Rules for the answer: read the _notes of every answer and act on them, following the
+  offset hint when more rows are needed. The Finance Database holds classifications, not
+  prices or fundamentals: market_cap is a tier (Mega Cap down to Nano Cap), not a value.
+  Use only rows the tools returned and give their symbols; when nothing matches, say so
+  rather than guessing. Do not recommend buying or selling.
+
+prompts:
+  - name: find_peers
+    title: Find peers
+    description: >-
+      The companies in the same industry as a company: at home, and worldwide among
+      companies of a similar size.
+    arguments:
+      - name: company
+        description: The company, e.g. ASML, a ticker such as ASML.AS or an ISIN. Left out, ASML.
+        default: ASML
+    text: >-
+      Find the peers of {company} with the Finance Database.
+      1. search_instruments with query='{company}', limit=5: take the first equities row
+      as the company.
+      2. equities with query=<its symbol>, show_columns='symbol,name,sector,industry_group,industry,country,market_cap',
+      limit=1: its industry, country and market cap tier.
+      3. equities with industry=<its industry>, country=<its country>,
+      only_primary_listing=true: its peers at home.
+      4. equities with industry=<its industry>, market_cap=<its tier and the tiers next to
+      it, comma-separated>, only_primary_listing=true, limit=25: its peers worldwide of a
+      similar size.
+      Then list the peers at home and abroad with their country and market cap tier, and
+      say how many more matched.
+
+  - name: screen_market
+    title: Screen a market
+    description: >-
+      The listed companies of a sector in a country: which industries they are in and how
+      large they are.
+    arguments:
+      - name: country
+        description: The country, e.g. Netherlands. Left out, Netherlands.
+        default: Netherlands
+      - name: sector
+        description: The sector, e.g. Information Technology. Left out, Information Technology.
+        default: Information Technology
+    text: >-
+      Screen the {sector} companies of {country} with the Finance Database.
+      1. show_options with asset_class='equities', selection='industry',
+      filters={{'country': '{country}', 'sector': '{sector}'}}: the industries that occur.
+      When the country or sector is refused, use the value the answer suggests.
+      2. show_options with the same filters and selection='market_cap': the size tiers
+      that occur.
+      3. equities with country='{country}', sector='{sector}', only_primary_listing=true,
+      limit=50: the companies, largest tiers first.
+      Then summarise how many companies there are per industry and per market cap tier,
+      and name the largest ones.
+
+  - name: find_etfs
+    title: Find ETFs
+    description: >-
+      ETFs on a theme, a region or an issuer, one line per fund, with their category and
+      issuer family.
+    arguments:
+      - name: theme
+        description: A theme, region or issuer, e.g. semiconductors, emerging markets or Vanguard. Left out, semiconductors.
+        default: semiconductors
+    text: >-
+      Find ETFs on {theme} with the Finance Database.
+      1. etfs with query='{theme}', only_primary_listing=true, limit=25: funds whose name
+      matches.
+      2. show_options with asset_class='etfs' and selection='category_group', then
+      'category' and 'family': whether {theme} is a sector theme (category_group, e.g.
+      Information Technology), a region or style (category, e.g. Emerging Markets) or an
+      issuer (family).
+      3. If it is one of those, etfs with that filter and only_primary_listing=true,
+      limit=25.
+      Then list the funds with their symbol, exchange, currency, category and family, and
+      group them by family.
+
+  - name: identify_symbols
+    title: Identify symbols
+    description: >-
+      What a list of tickers, names or ISINs is: the symbol to use, the asset class, the
+      exchange and the classification of each.
+    arguments:
+      - name: instruments
+        description: Tickers, names or ISINs, comma-separated, e.g. ASML, US0378331005, Bitcoin, EUR/USD. Left out, those four.
+        default: ASML, US0378331005, Bitcoin, EUR/USD
+    text: >-
+      Identify {instruments} with the Finance Database.
+      For each of them, search_instruments with query=<it>, limit=5: the first row is the
+      best match, followed by other listings of the same instrument.
+      Then give per instrument its symbol, asset class, exchange, currency and
+      classification, and say where the match is unsure or there is none. Symbols follow
+      Yahoo Finance; the Finance Toolkit writes currencies and cryptocurrencies without
+      =X and the dash (EURUSD, BTCUSD).

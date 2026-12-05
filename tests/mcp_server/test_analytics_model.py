@@ -194,3 +194,50 @@ def test_browsers_get_a_stats_dashboard(tmp_path) -> None:
     assert 'href="https://example.com/mcp"' in page.text
 
     assert client.get("/stats", headers={"Accept": "*/*"}).json()["total_calls"] == 1
+
+
+def test_calls_are_counted_per_app(tmp_path) -> None:
+    """Test that calls are counted per app, and kept and shown on the stats page."""
+    analytics = UsageAnalytics("Server", tmp_path / "stats.json")
+    analytics.record_call("equities", app="Claude")
+    analytics.record_call("etfs", app="Claude")
+    analytics.record_call("equities", app="")
+    analytics.save()
+
+    restored = UsageAnalytics("Server", tmp_path / "stats.json")
+    restored.load()
+    assert restored.calls_per_app == {"Claude": 2, "Other": 1}
+    summary = restored.get_summary()
+    assert summary["calls_per_app"] == [
+        {"app": "Claude", "calls": 2},
+        {"app": "Other", "calls": 1},
+    ]
+    assert summary["calls_per_app_since"] == analytics_model.get_today()
+    page = analytics_model.render_stats_page(summary, "/stats", "https://example.com")
+    assert "Calls per app" in page and "Claude" in page
+
+
+def test_app_comes_from_the_client_name() -> None:
+    """Test that a tool call is counted under the app the client named on connecting."""
+    from mcp import types
+    from mcp.server.fastmcp import FastMCP
+    from mcp.shared.memory import create_connected_server_and_client_session
+
+    mcp = FastMCP(name="test")
+    seen = []
+
+    @mcp.tool()
+    def which() -> str:
+        seen.append(analytics_model.get_client_app())
+        return "ok"
+
+    async def call(name: str) -> None:
+        async with create_connected_server_and_client_session(
+            mcp._mcp_server, client_info=types.Implementation(name=name, version="1")
+        ) as client:
+            await client.call_tool("which", {})
+
+    for name in ("claude-ai", "cursor-vscode", "my-own-client"):
+        asyncio.run(call(name))
+    assert seen == ["Claude", "Cursor", "Other"]
+    assert analytics_model.get_client_app() == ""
