@@ -46,6 +46,22 @@ def test_wrapped_tools_are_counted_and_keep_their_signature(tmp_path) -> None:
     assert analytics.failures_per_tool == {"equities": 1}
 
 
+def test_refused_calls_are_counted_as_invalid_not_failed(tmp_path) -> None:
+    """Test that a call refused for its input is flagged but not counted as a failure."""
+    analytics = UsageAnalytics("Server", tmp_path / "stats.json")
+
+    def lookup(country: str) -> str:
+        raise analytics_model.InvalidInputError(f"Unknown country '{country}'")
+
+    wrapped = analytics.wrap_tool("equities", lookup)
+    with pytest.raises(analytics_model.InvalidInputError):
+        wrapped("Netherland")
+
+    assert (analytics.total_calls, analytics.failed_calls) == (1, 0)
+    assert analytics.invalid_per_tool == {"equities": 1}
+    assert analytics.get_summary()["invalid_calls"] == 1
+
+
 def test_async_tools_are_counted(tmp_path) -> None:
     """Test that coroutine tools are awaited and counted."""
     analytics = UsageAnalytics("Server", tmp_path / "stats.json")

@@ -8,10 +8,11 @@ from collections.abc import Callable
 from typing import Annotated, Any
 
 from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from financedatabase.mcp_server.analytics_model import UsageAnalytics
+from financedatabase.mcp_server.analytics_model import InvalidInputError, UsageAnalytics
 from financedatabase.mcp_server.coercion_model import (
     convert_to_boolean,
     convert_to_int,
@@ -34,23 +35,28 @@ MULTI_VALUE_HINT = (
 
 def run_tool(tool_name: str, call: Callable[[], str]) -> str:
     """
-    Run a tool body and return any failure as text, which explains it to the model.
+    Run a tool body; a refused or failed call raises a ToolError with the reason, so
+    the client sees it flagged as an error.
 
     Args:
         tool_name (str): The tool name, for the log and the message.
         call (Callable[[], str]): The tool body.
 
     Returns:
-        str: The tool output, or an error message.
+        str: The tool output.
+
+    Raises:
+        InvalidInputError: For invalid input, with what to pass instead.
+        ToolError: When the tool fails.
     """
     start = time.perf_counter()
     try:
         return call()
     except QueryError as error:
-        return f"Invalid input for `{tool_name}`: {error}"
+        raise InvalidInputError(f"Invalid input: {error}") from error
     except Exception as error:
         logger.warning("Tool %s failed: %s", tool_name, error, exc_info=True)
-        return f"`{tool_name}` failed with error: {type(error).__name__}: {error}"
+        raise ToolError(f"{type(error).__name__}: {error}") from error
     finally:
         logger.debug("Tool %s ran in %.3fs", tool_name, time.perf_counter() - start)
 

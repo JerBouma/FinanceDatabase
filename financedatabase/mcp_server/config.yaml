@@ -59,7 +59,7 @@ asset_classes:
   - tool_name: "equities"
     display_name: "Equities"
     class_name: "Equities"
-    description: "List listed companies (stocks) matching filters such as country, sector, industry group, industry, exchange and market cap tier, or matching a free-text query on symbol or name. Every filter accepts one value or several comma-separated values. Use show_options('equities', '<field>') to see valid filter values. Returns categorisation (sector, industry, country, exchange, market cap tier), not prices."
+    description: "List listed companies (stocks) matching filters such as country, sector, industry group, industry, exchange and market cap tier, or matching a free-text query on symbol or name. Every filter accepts one value or several comma-separated values. Use show_options('equities', '<field>') to see valid filter values. Returns categorisation (sector, industry, country, exchange, market cap tier), not prices. Example: country='Netherlands', sector='Information Technology', market_cap='Large Cap', only_primary_listing=true."
     summary: "Find stocks by country, sector, industry, exchange, market cap tier or name."
     default_columns: ["symbol", "name", "currency", "sector", "industry_group", "industry", "exchange", "country", "market_cap"]
     columns: ["symbol", "name", "summary", "currency", "sector", "industry_group", "industry", "exchange", "mic", "market", "country", "state", "city", "zipcode", "website", "market_cap", "isin", "cusip", "figi", "composite_figi", "shareclass_figi", "delisted"]
@@ -70,7 +70,7 @@ asset_classes:
   - tool_name: "etfs"
     display_name: "ETFs"
     class_name: "ETFs"
-    description: "List exchange-traded funds matching filters such as category group, category, family (issuer), currency and exchange, or matching a free-text query on symbol or name. Every filter accepts one value or several comma-separated values. Use show_options('etfs', '<field>') to see valid filter values."
+    description: "List exchange-traded funds matching filters such as category group, category, family (issuer), currency and exchange, or matching a free-text query on symbol or name. Every filter accepts one value or several comma-separated values. Use show_options('etfs', '<field>') to see valid filter values. Example: category='Emerging Markets', family='BlackRock Asset Management', only_primary_listing=true."
     summary: "Find ETFs by category, issuer family, currency, exchange or name."
     default_columns: ["symbol", "name", "currency", "category_group", "category", "family", "exchange"]
     columns: ["symbol", "name", "currency", "summary", "category_group", "category", "family", "exchange", "mic", "isin", "delisted"]
@@ -82,7 +82,7 @@ asset_classes:
   - tool_name: "indices"
     display_name: "Indices"
     class_name: "Indices"
-    description: "List market indices matching filters such as category group, category, currency and exchange, or matching a free-text query on symbol or name (e.g. query='S&P 500'). Every filter accepts one value or several comma-separated values. Use show_options('indices', '<field>') to see valid filter values."
+    description: "List market indices matching filters such as category group, category, currency and exchange, or matching a free-text query on symbol or name (e.g. query='S&P 500'). Every filter accepts one value or several comma-separated values. Use show_options('indices', '<field>') to see valid filter values. Example: query='S&P 500', limit=5."
     summary: "Find market indices by category, currency, exchange or name."
     default_columns: ["symbol", "name", "currency", "category_group", "category", "exchange"]
     columns: ["symbol", "name", "currency", "summary", "category_group", "category", "exchange", "mic"]
@@ -93,7 +93,7 @@ asset_classes:
   - tool_name: "currencies"
     display_name: "Currencies"
     class_name: "Currencies"
-    description: "List currency pairs matching a base currency and/or quote currency (ISO codes, comma-separated for several), or matching a free-text query on symbol or name (e.g. query='EURUSD')."
+    description: "List currency pairs matching a base currency and/or quote currency (ISO codes, comma-separated for several), or matching a free-text query on symbol or name (e.g. query='EURUSD'). Example: base_currency='EUR', quote_currency='USD,JPY'."
     summary: "Find currency pairs by base and quote currency."
     default_columns: ["symbol", "name", "base_currency", "quote_currency", "exchange"]
     columns: ["symbol", "name", "base_currency", "quote_currency", "summary", "exchange"]
@@ -104,7 +104,7 @@ asset_classes:
   - tool_name: "cryptos"
     display_name: "Cryptocurrencies"
     class_name: "Cryptos"
-    description: "List cryptocurrency pairs matching a cryptocurrency (e.g. 'ETH') and/or the currency it is quoted in (e.g. 'USD' or 'BTC'), or matching a free-text query on symbol or name. Every filter accepts one value or several comma-separated values."
+    description: "List cryptocurrency pairs matching a cryptocurrency (e.g. 'ETH') and/or the currency it is quoted in (e.g. 'USD' or 'BTC'), or matching a free-text query on symbol or name. Every filter accepts one value or several comma-separated values. Example: cryptocurrency='ETH', currency='USD'."
     summary: "Find cryptocurrency pairs by coin and quote currency."
     default_columns: ["symbol", "name", "cryptocurrency", "currency", "exchange"]
     columns: ["symbol", "name", "cryptocurrency", "currency", "summary", "exchange", "website"]
