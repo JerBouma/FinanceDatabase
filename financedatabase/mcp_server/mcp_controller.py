@@ -21,7 +21,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 from financedatabase.cache_model import get_cache_directory
-from financedatabase.mcp_server import analytics_model, setup_model
+from financedatabase.mcp_server import analytics_model, prompts_model, setup_model
 from financedatabase.mcp_server.provider_model import (
     AssetClassSpec,
     DatabaseProvider,
@@ -110,6 +110,12 @@ def _build_mcp_app() -> tuple[FastMCP, DatabaseProvider]:
         analytics=analytics,
     ).register_all_tools()
 
+    prompts = prompts_model.create_prompts(
+        configuration.get("prompts", []), configuration.get("prompt_rules", "")
+    )
+    for prompt in prompts:
+        mcp.add_prompt(prompt)
+
     if analytics is not None:
         analytics.register_route(mcp, website=server["website_url"])
 
@@ -121,7 +127,7 @@ def _build_mcp_app() -> tuple[FastMCP, DatabaseProvider]:
 
     logger.info(
         f"Finance Database MCP Server ready. Registered {asset_count} asset class "
-        f"tools and {utility_count} utility tools."
+        f"tools, {utility_count} utility tools and {len(prompts)} prompts."
     )
     return mcp, provider
 

@@ -36,6 +36,15 @@ def call_text(app, name: str, arguments: dict[str, Any] | None = None) -> str:
     return content[0].text
 
 
+def call_error(app, name: str, arguments: dict[str, Any] | None = None) -> str:
+    """Call a tool that should refuse the call and return its message."""
+    from mcp.server.fastmcp.exceptions import ToolError
+
+    with pytest.raises(ToolError) as refusal:
+        asyncio.run(app.call_tool(name, arguments or {}))
+    return str(refusal.value)
+
+
 def call_json(app, name: str, arguments: dict[str, Any] | None = None) -> dict:
     """Call a tool that should succeed and parse its JSON payload."""
     text = call_text(app, name, arguments)

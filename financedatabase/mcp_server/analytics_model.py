@@ -17,6 +17,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from mcp.server.fastmcp.exceptions import ToolError
 from mcp.server.lowlevel.server import request_ctx
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse
@@ -32,6 +33,17 @@ SERVER_NAME_ENVIRONMENT_VARIABLE = "FD_MCP_SERVER_NAME"
 SECRET_ENVIRONMENT_VARIABLE = "FD_MCP_SECRET_KEY"
 
 ANONYMOUS = "anonymous"
+# The apps calls are counted per, with words of their MCP client name or user agent.
+CLIENT_APPS = (
+    ("Claude", ("claude", "anthropic")),
+    ("ChatGPT", ("chatgpt", "openai")),
+    ("Codex", ("codex",)),
+    ("Cursor", ("cursor",)),
+    ("VS Code", ("visual studio code", "vscode", "vs code", "copilot")),
+    ("Windsurf", ("windsurf", "codeium", "devin")),
+    ("Gemini", ("gemini",)),
+)
+OTHER_APP = "Other"
 
 SAVE_EVERY_CALLS = 5
 DAILY_SERIES_DAYS = 30
@@ -73,6 +85,33 @@ def get_client(request: Any) -> str:
         or (request.client.host if request.client else "")
     )
     return f"{address}|{headers.get('user-agent', '')}" if address else ""
+
+
+def get_client_app() -> str:
+    """
+    Get the app a tool call comes from: the client name it gave when it connected, else
+    its user agent.
+
+    Returns:
+        str: One of CLIENT_APPS, "Other" for a client that names none of them, and empty
+            outside a request.
+    """
+    try:
+        context = request_ctx.get()
+    except LookupError:
+        return ""
+    params = getattr(context.session, "client_params", None)
+    info = getattr(params, "clientInfo", None)
+    request = context.request
+    agent = request.headers.get("user-agent", "") if request is not None else ""
+    described = " ".join(
+        [str(getattr(info, "name", "") or ""), str(getattr(info, "title", "") or "")]
+        + [agent]
+    ).lower()
+    return next(
+        (app for app, words in CLIENT_APPS if any(word in described for word in words)),
+        OTHER_APP,
+    )
 
 
 def get_current_request() -> Any:
@@ -122,6 +161,13 @@ def get_today() -> str:
     return datetime.now(tz=UTC).strftime("%Y-%m-%d")
 
 
+class InvalidInputError(ToolError):
+    """
+    A call refused for its input: the client gets the reason flagged as an error, and
+    it is counted as invalid rather than as a failure of the server.
+    """
+
+
 class UsageAnalytics:
     """
     Counts the tool calls of an MCP server and keeps the counts in a JSON file.
@@ -135,6 +181,7 @@ class UsageAnalytics:
         location: str | Path,
         secret: bytes = b"",
         resolve_client: Callable[[], str] | None = None,
+        resolve_app: Callable[[], str] | None = None,
     ):
         """
         Initialize the counter. The stored counts are read with ``load``.
@@ -145,6 +192,8 @@ class UsageAnalytics:
             secret (bytes): The secret clients are hashed with.
             resolve_client (Callable[[], str] | None): Returns who sent the request
                 being handled (see get_client), empty when unknown.
+            resolve_app (Callable[[], str] | None): Returns the app the request being
+                handled comes from (see get_client_app), empty when unknown.
         """
         self.server_name = server_name
         self.location = Path(location)
@@ -152,12 +201,15 @@ class UsageAnalytics:
         self._resolve_client = resolve_client or (
             lambda: get_client(get_current_request())
         )
+        self._resolve_app = resolve_app or get_client_app
         self._lock = threading.Lock()
         self._started = time.time()
         self._unsaved_calls = 0
 
         self.total_calls = 0
         self.failed_calls = 0
+        self.invalid_calls = 0
+        self.invalid_per_tool: dict[str, int] = {}
         self.calls_per_tool: dict[str, int] = {}
         self.failures_per_tool: dict[str, int] = {}
         self.seconds_per_tool: dict[str, float] = {}
@@ -165,6 +217,9 @@ class UsageAnalytics:
         self.calls_per_user: dict[str, int] = {}
         self.first_seen: dict[str, str] = {}
         self.users_per_day: dict[str, list[str]] = {}
+        # Calls per app, counted from the day in calls_per_app_since.
+        self.calls_per_app: dict[str, int] = {}
+        self.calls_per_app_since: str | None = None
 
     def get_user(self, client: str) -> str:
         """
@@ -187,6 +242,8 @@ class UsageAnalytics:
         succeeded: bool = True,
         seconds: float = 0.0,
         client: str | None = None,
+        invalid: bool = False,
+        app: str | None = None,
     ) -> None:
         """
         Count a call of a tool, and save every few calls.
@@ -196,10 +253,14 @@ class UsageAnalytics:
             succeeded (bool): Whether the tool returned rather than raised.
             seconds (float): How long the call took.
             client (str | None): Who sent the call, resolved from the request if None.
+            invalid (bool): Whether the call was refused for its input.
+            app (str | None): The app the call comes from, resolved from the request if
+                None.
         """
         try:
             today = get_today()
             user = self.get_user(self._resolve_client() if client is None else client)
+            app = (self._resolve_app() if app is None else app) or OTHER_APP
 
             with self._lock:
                 self.calls_per_user[user] = self.calls_per_user.get(user, 0) + 1
@@ -216,7 +277,13 @@ class UsageAnalytics:
                     self.seconds_per_tool.get(tool, 0.0) + seconds
                 )
                 self.calls_per_day[today] = self.calls_per_day.get(today, 0) + 1
+                self.calls_per_app[app] = self.calls_per_app.get(app, 0) + 1
+                if self.calls_per_app_since is None:
+                    self.calls_per_app_since = today
 
+                if invalid:
+                    self.invalid_calls += 1
+                    self.invalid_per_tool[tool] = self.invalid_per_tool.get(tool, 0) + 1
                 if not succeeded:
                     self.failed_calls += 1
                     self.failures_per_tool[tool] = (
@@ -246,26 +313,36 @@ class UsageAnalytics:
 
             @functools.wraps(function)
             async def count_coroutine(*args, **kwargs):
-                started, succeeded = time.perf_counter(), False
+                started, succeeded, invalid = time.perf_counter(), False, False
                 try:
                     result = await function(*args, **kwargs)
                     succeeded = True
                     return result
+                except InvalidInputError:
+                    succeeded = invalid = True
+                    raise
                 finally:
-                    self.record_call(tool, succeeded, time.perf_counter() - started)
+                    self.record_call(
+                        tool, succeeded, time.perf_counter() - started, invalid=invalid
+                    )
 
             wrapper: Any = count_coroutine
         else:
 
             @functools.wraps(function)
             def count_function(*args, **kwargs):
-                started, succeeded = time.perf_counter(), False
+                started, succeeded, invalid = time.perf_counter(), False, False
                 try:
                     result = function(*args, **kwargs)
                     succeeded = True
                     return result
+                except InvalidInputError:
+                    succeeded = invalid = True
+                    raise
                 finally:
-                    self.record_call(tool, succeeded, time.perf_counter() - started)
+                    self.record_call(
+                        tool, succeeded, time.perf_counter() - started, invalid=invalid
+                    )
 
             wrapper = count_function
 
@@ -297,6 +374,10 @@ class UsageAnalytics:
             "server": self.server_name,
             "total_calls": self.total_calls,
             "failed_calls": self.failed_calls,
+            "invalid_calls": self.invalid_calls,
+            "invalid_per_tool": self.invalid_per_tool,
+            "calls_per_app": self.calls_per_app,
+            "calls_per_app_since": self.calls_per_app_since,
             "calls_per_tool": self.calls_per_tool,
             "failures_per_tool": self.failures_per_tool,
             "seconds_per_tool": self.seconds_per_tool,
@@ -317,6 +398,10 @@ class UsageAnalytics:
             with self._lock:
                 self.total_calls = int(stored.get("total_calls", 0))
                 self.failed_calls = int(stored.get("failed_calls", 0))
+                self.invalid_calls = int(stored.get("invalid_calls", 0))
+                self.invalid_per_tool = dict(stored.get("invalid_per_tool", {}))
+                self.calls_per_app = dict(stored.get("calls_per_app", {}))
+                self.calls_per_app_since = stored.get("calls_per_app_since")
                 self.calls_per_tool = dict(stored.get("calls_per_tool", {}))
                 self.failures_per_tool = dict(stored.get("failures_per_tool", {}))
                 self.seconds_per_tool = dict(stored.get("seconds_per_tool", {}))
@@ -381,6 +466,14 @@ class UsageAnalytics:
                     if self.total_calls
                     else None
                 ),
+                "invalid_calls": self.invalid_calls,
+                "calls_per_app": [
+                    {"app": app, "calls": calls}
+                    for app, calls in sorted(
+                        self.calls_per_app.items(), key=lambda item: -item[1]
+                    )
+                ],
+                "calls_per_app_since": self.calls_per_app_since,
                 "unique_users": len(users),
                 "users_today": count_users(days[-1:]),
                 "users_last_7_days": count_users(days[-7:]),
