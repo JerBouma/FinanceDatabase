@@ -10424,6 +10424,10 @@ E2D50.AS,EN ERZN 20 FB D50,EUR,"EN ERZN 20 FB D50 is an index published by Euron
 E3010.FGI,FTSEurofirst 300 Banks Index,EUR,,Financials,Financials,FGI,
 E3020.FGI,FTSEurofirst 300 Financial Serv,EUR,,Financials,Financials,FGI,
 E3030.FGI,FTSEurofirst 300 Insurance Inde,EUR,,Financials,Financials,FGI,
+E30BD.AS,EN GLOB 30 DB D5%,EUR,"EN GLOB 30 DB D5% is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
+E30BG.AS,EN GLOB 30 DB GR,EUR,"EN GLOB 30 DB GR is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
+E30BN.AS,EN GLOB 30 DB NR,EUR,"EN GLOB 30 DB NR is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
+E30BP.AS,EN GLOB 30 DB,EUR,"EN GLOB 30 DB is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
 E30D5.AS,EN SOUV EUR 30 D5%,EUR,"EN SOUV EUR 30 D5% is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
 E3300.FGI,FTSEurofirst Automobiles & Part,EUR,,Consumer Discretionary,Consumer Discretionary,FGI,
 E3500.FGI,FTSEurofirst Food & Beverage,EUR,,Consumer Staples,Consumer Staples,FGI,
@@ -10798,6 +10802,7 @@ ECYBD.AS,EN CYB TRA 20 D50P,EUR,"EN CYB TRA 20 D50P is an index published by Eur
 ECYBG.AS,EN CYB TRA 20 GR,EUR,"EN CYB TRA 20 GR is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
 ECYBN.AS,EN CYB TRA 20 NR,EUR,"EN CYB TRA 20 NR is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
 ECYBR.AS,EN CYB TRA 20,EUR,"EN CYB TRA 20 is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
+EDB50.AS,EN GLOB 30 DB D50P,EUR,"EN GLOB 30 DB D50P is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
 EDE50.AS,EN EU DEF FB D50P,EUR,"EN EU DEF FB D50P is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
 EDE5D.AS,EN EUDEFEN FB D50P,EUR,"EN EUDEFEN FB D50P is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
 EDEEG.PA,EN DEV EU ESG G,EUR,"EN DEV EU ESG G is an index published by Euronext (XPAR), calculated in EUR.",,,PAR,XPAR
@@ -11012,6 +11017,10 @@ EFMEN.AS,EN FM EU EW NR,EUR,,Equities,Bonds,AMS,XAMS
 EFMEP.AS,EN FM EU EW,EUR,,Equities,,AMS,XAMS
 EFS50.AS,EN EU SOV30 D50,EUR,"EN EU SOV30 D50 is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
 EFSD5.AS,EN EU SOV30 D5%,EUR,"EN EU SOV30 D5% is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
+EG30D.AS,EN GLOB MS 30 D5%,EUR,"EN GLOB MS 30 D5% is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
+EG30G.AS,EN GLOB MS 30 GR,EUR,"EN GLOB MS 30 GR is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
+EG30N.AS,EN GLOB MS 30 NR,EUR,"EN GLOB MS 30 NR is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
+EG30P.AS,EN GLOB MS 30,EUR,"EN GLOB MS 30 is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
 EG60.AS,EN IC GOHEWE 60,EUR,"EN IC GOHEWE 60 is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
 EG60G.AS,EN IC GOHEWE 60 GR,EUR,"EN IC GOHEWE 60 GR is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
 EG60N.AS,EN IC GOHEWE 60 NR,EUR,"EN IC GOHEWE 60 NR is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
@@ -11035,6 +11044,7 @@ EGHWG.AS,EN IC GOHEWE GR,EUR,"EN IC GOHEWE GR is an index published by Euronext 
 EGHWN.AS,EN IC GOHEWE NR,EUR,"EN IC GOHEWE NR is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
 EGLUG.AS,EN KP G E L USD GR,USD,"EN KP G E L USD GR is an index published by Euronext (XAMS), calculated in USD.",,,AMS,XAMS
 EGLUN.AS,EN KP G E L USD NR,USD,"EN KP G E L USD NR is an index published by Euronext (XAMS), calculated in USD.",,,AMS,XAMS
+EGM50.AS,EN GLOB MS 30 D50P,EUR,"EN GLOB MS 30 D50P is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
 EGNA.FGI,EPRA/NAREIT North America Index,EUR,The EPRA/NAREIT North America Index is a market capitalization weighted index designed to track the performance of listed real estate companies and REITs in North America. It represents general trends in eligible real estate equities across the specified region. The index serves as a benchmark for investors interested in North American real estate.,Real Estate,REITs,FGI,
 EGOD3.PA,GO ESG S100 D3.75%,EUR,"GO ESG S100 D3.75% is an index published by Euronext (XPAR), calculated in EUR.",,,PAR,XPAR
 EGOGR.PA,GO ESG S100 GR,EUR,"GO ESG S100 GR is an index published by Euronext (XPAR), calculated in EUR.",,,PAR,XPAR
@@ -14594,11 +14604,14 @@ KTU.VI,Kazakh Traded Index in USD,USD,,,,VIE,XWBO
 KTX.VI,Kazakh Traded Index in EUR,EUR,,,,VIE,XWBO
 LB100.TW,TIP TAIEX andTIP TAIEX and Low,TWD,The TIP TAIEX and TIP TAIEX and Low Beta Index tracks the performance of companies listed on the Taiwan Stock Exchange (TAIEX) with relatively low beta values. Beta is a measure of a stock's volatility compared to the overall market. The index aims to capture companies that are less sensitive to market movements.,Equities,Factors,TAI,XTAI
 LC100.AS,LC 100 EUROPE,EUR,The LC 100 EUROPE Index represents the performance of the 100 largest European companies. It serves as a benchmark for large-cap European equities.,Equities,Large Cap,AMS,XAMS
+LC100.PA,LC 100 EUROPE,EUR,"LC 100 EUROPE is an index published by Euronext (XPAR), calculated in EUR.",,,PAR,XPAR
 LC1EG.PA,EN LC100 EZ PAB GR,EUR,,,,PAR,XPAR
 LC1EP.PA,EN LC100 EZ PAB,EUR,,,,PAR,XPAR
 LC1EZ.PA,EN LC100 EZ PAB NR,EUR,,,,PAR,XPAR
 LC1GR.AS,LC 100 EUROPE GR,EUR,"The LC 100 EUROPE GR Index represents the gross return performance of the 100 largest European companies. It serves as a benchmark for large-cap European equities, taking into account dividend payments.",Equities,Large Cap,AMS,XAMS
+LC1GR.PA,LC 100 EUROPE GR,EUR,"LC 100 EUROPE GR is an index published by Euronext (XPAR), calculated in EUR.",,,PAR,XPAR
 LC1NR.AS,LC 100 EUROPE NR,EUR,"The LC 100 EUROPE NR Index represents the net return performance of the 100 largest European companies. It serves as a benchmark for large-cap European equities, taking into account dividends after the deduction of withholding taxes.",Equities,Large Cap,AMS,XAMS
+LC1NR.PA,LC 100 EUROPE NR,EUR,"LC 100 EUROPE NR is an index published by Euronext (XPAR), calculated in EUR.",,,PAR,XPAR
 LC3W.PA,EN LC300WLD PAB NR,EUR,,,,PAR,XPAR
 LC3WD.PA,EN LC300 W D3.5%,EUR,"EN LC300 W D3.5% is an index published by Euronext (XPAR), calculated in EUR.",,,PAR,XPAR
 LC3WG.PA,EN LC300WLD PAB GR,EUR,,,,PAR,XPAR
@@ -18569,10 +18582,12 @@ TRX.VI,RDX Total Return in EUR,EUR,"The RDX Total Return in EUR tracks the perfo
 TSCE.TS,S&P/TSX 60 Carbon Efficient Ind,CAD,"The S&P/TSX 60 Carbon Efficient Index is designed to measure the performance of companies within the S&P/TSX 60 Index, while overweighting those with lower carbon intensity and higher environmental scores. It aims to provide exposure to leading Canadian companies with consideration for carbon efficiency.",Equities,Equities,TSI,
 TSGD5.AS,EN TA SE DEC GR 5%,EUR,"EN TA SE DEC GR 5% is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
 TSL50.PA,EN TR 100 ST SL 50,EUR,"EN TR 100 ST SL 50 is an index published by Euronext (XPAR), calculated in EUR.",,,PAR,XPAR
+TSLVL.PA,EN TR100 S VT D0.5,EUR,"EN TR100 S VT D0.5 is an index published by Euronext (XPAR), calculated in EUR.",,,PAR,XPAR
 TSND5.AS,EN TA SE 50 DEC 5%,EUR,"EN TA SE 50 DEC 5% is an index published by Euronext (XAMS), calculated in EUR.",,,AMS,XAMS
 TSPXA.ME,Tinkoff S&P 500 USD iNAV TSPXA,USD,Tinkoff S&P 500 USD iNAV TSPXA seeks to replicate the performance of the S&P 500 Index. It allows investors to gain exposure to the 500 largest publicly traded companies in the United States. The index is calculated in USD.,Equities,Equities,MCX,MISX
 TSS50.PA,EN ESG TR SEC D50P,EUR,"EN ESG TR SEC D50P is an index published by Euronext (XPAR), calculated in EUR.",,,PAR,XPAR
 TSSD5.PA,EN ESG TR SEC D5%,EUR,"EN ESG TR SEC D5% is an index published by Euronext (XPAR), calculated in EUR.",,,PAR,XPAR
+TSSER.PA,EN TR 100 ST SL ER,EUR,"EN TR 100 ST SL ER is an index published by Euronext (XPAR), calculated in EUR.",,,PAR,XPAR
 TSSL.PA,EN TR 100 ST SL,EUR,"EN TR 100 ST SL is an index published by Euronext (XPAR), calculated in EUR.",,,PAR,XPAR
 TSSL5.PA,EN TR 100 ST SL 5%,EUR,"EN TR 100 ST SL 5% is an index published by Euronext (XPAR), calculated in EUR.",,,PAR,XPAR
 TSSLG.PA,EN TR 100 ST SL GR,EUR,"EN TR 100 ST SL GR is an index published by Euronext (XPAR), calculated in EUR.",,,PAR,XPAR
