@@ -489,7 +489,7 @@ If you have any questions about the FinanceDatabase or would like to share with 
 
 - **Website**: https://jeroenbouma.com/
 - **LinkedIn:** https://www.linkedin.com/in/boumajeroen/
-- **Email:** jer.bouma@gmail.com
+- **Email:** info@jeroenbouma.com
 
 If you'd like to support my efforts, either help me out via the [Contributing Guidelines](https://github.com/JerBouma/FinanceDatabase/blob/main/CONTRIBUTING.md) or [Sponsor Me](https://github.com/sponsors/JerBouma).
 

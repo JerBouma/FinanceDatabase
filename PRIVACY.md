@@ -21,6 +21,6 @@ The hosted server at `https://financedatabase.jeroenbouma.com/mcp` answers the t
 
 ## Contact
 
-Questions about this policy can be sent to jer.bouma@gmail.com.
+Questions about this policy can be sent to info@jeroenbouma.com.
 
 _Last updated: October 11, 2026_
