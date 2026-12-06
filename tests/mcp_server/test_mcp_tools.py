@@ -7,7 +7,7 @@ import polars as pl
 import pytest
 
 import financedatabase as fd
-from tests.mcp_server.conftest import call_json, call_text
+from tests.mcp_server.conftest import call_error, call_json, call_text
 
 ASSET_TOOLS = {
     "equities": fd.Equities,
@@ -162,16 +162,16 @@ def test_multiple_values_keep_commas_inside_values(server):
 
 def test_invalid_filter_returns_package_message_with_suggestions(server):
     """Test that a typo returns the package's message plus a 'Did you mean'."""
-    text = call_text(server.mcp, "equities", {"sector": "Information Tech"})
-    assert text.startswith("Invalid input for `equities`")
+    text = call_error(server.mcp, "equities", {"sector": "Information Tech"})
+    assert text.startswith("Error executing tool equities: Invalid input: The sector")
     assert "The sector 'Information Tech' is not available in the database." in text
     assert "Did you mean 'Information Technology'" in text
 
-    text = call_text(server.mcp, "equities", {"country": "Netherland"})
+    text = call_error(server.mcp, "equities", {"country": "Netherland"})
     assert "Did you mean 'Netherlands'" in text
 
     # Many values: point to show_options rather than listing them all.
-    text = call_text(server.mcp, "etfs", {"family": "Vanguard Asset Managment"})
+    text = call_error(server.mcp, "etfs", {"family": "Vanguard Asset Managment"})
     assert "'Vanguard Asset Management'" in text
     assert "show_options(asset_class='etfs', selection='family')" in text
 
@@ -186,7 +186,7 @@ def test_invalid_filter_returns_package_message_with_suggestions(server):
 
 def test_invalid_column_returns_suggestions(server):
     """Test that an unknown column name is explained with suggestions."""
-    text = call_text(server.mcp, "equities", {"show_columns": "sectr"})
+    text = call_error(server.mcp, "equities", {"show_columns": "sectr"})
     assert "Unknown column 'sectr'" in text
     assert "Did you mean: sector?" in text
 
@@ -352,10 +352,10 @@ def test_search_instruments_matches_isin(server):
 
 def test_search_instruments_errors_are_returned(server):
     """Test that bad input to search_instruments comes back as text."""
-    assert "query is empty" in call_text(
+    assert "query is empty" in call_error(
         server.mcp, "search_instruments", {"query": "  "}
     )
-    text = call_text(
+    text = call_error(
         server.mcp, "search_instruments", {"query": "x", "asset_classes": "equity"}
     )
     assert "Unknown asset class 'equity'" in text
@@ -368,7 +368,7 @@ def test_retired_asset_classes_explain_themselves(server):
         ("show_options", {"asset_class": "funds", "selection": "category"}),
         ("search_instruments", {"query": "x", "asset_classes": "moneymarkets"}),
     ):
-        text = call_text(server.mcp, *arguments)
+        text = call_error(server.mcp, *arguments)
         assert "no longer maintained" in text
         assert "Python package" in text
 
@@ -436,20 +436,20 @@ def test_retired_asset_classes_are_not_served(server, tools):
 
 def test_show_options_errors_are_returned(server):
     """Test that a bad selection or filter value comes back with suggestions."""
-    text = call_text(
+    text = call_error(
         server.mcp, "show_options", {"asset_class": "equities", "selection": "sectr"}
     )
     assert "The selection variable provided is not valid" in text
     assert "Did you mean: sector?" in text
 
-    text = call_text(
+    text = call_error(
         server.mcp,
         "show_options",
         {"asset_class": "equities", "filters": {"sector": "Helth Care"}},
     )
     assert "Did you mean 'Health Care'" in text
 
-    text = call_text(
+    text = call_error(
         server.mcp,
         "show_options",
         {"asset_class": "equities", "filters": {"sectors": "Energy"}},

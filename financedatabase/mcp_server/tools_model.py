@@ -218,7 +218,8 @@ class UtilityToolRegistry:
 
         Use this before filtering an asset class tool so the exact values are known.
         Filters narrow the options to what actually occurs, e.g. the industries of
-        the 'Health Care' sector in Germany.
+        the 'Health Care' sector in Germany: asset_class='equities',
+        selection='industry', filters={'sector': 'Health Care', 'country': 'Germany'}.
 
         Returns:
             str: Compact JSON with the values and their total count.
@@ -321,6 +322,7 @@ class UtilityToolRegistry:
         ISIN/CUSIP/FIGI matches), ordered by relevance: exact symbol first, then
         symbols and names starting with the query, primary listings and larger
         companies first. Each row says which asset class tool has the full record.
+        Examples: query='ASML', query='US0378331005' (an ISIN) or query='bitcoin'.
 
         Returns:
             str: Compact JSON with the matches and their total count per asset class.

@@ -131,6 +131,39 @@ def create_tools_table(tools: list[dict[str, Any]], total: int) -> str:
     )
 
 
+def create_apps_table(apps: list[dict[str, Any]], since: str | None) -> str:
+    """
+    Create the table of the apps calls come from, with their share.
+
+    Args:
+        apps (list[dict[str, Any]]): The apps and their calls, most calls first.
+        since (str | None): The day the apps are counted from.
+
+    Returns:
+        str: The HTML table.
+    """
+    if not apps:
+        return '<p class="muted">No calls yet.</p>'
+    top, total = apps[0]["calls"], sum(app["calls"] for app in apps) or 1
+    head = (
+        '<div class="tool head"><span>App</span><span></span><span class="num">Calls</span>'
+        '<span class="num">Share</span><span class="num"></span></div>'
+    )
+    note = f'<p class="muted">Counted since {escape(since)}.</p>' if since else ""
+    return (
+        head
+        + "".join(
+            f'<div class="tool"><span class="name">{escape(str(app["app"]))}</span>'
+            f'<span class="bar"><i style="width:{app["calls"] / top * 100:.1f}%"></i></span>'
+            f'<span class="num">{convert_number(app["calls"])}</span>'
+            f'<span class="num muted">{app["calls"] / total * 100:.1f}%</span>'
+            '<span class="num"></span></div>'
+            for app in apps
+        )
+        + note
+    )
+
+
 def get_observations(
     summary: dict[str, Any], history: list[dict[str, Any]]
 ) -> list[str]:
@@ -215,6 +248,9 @@ def render_stats_page(summary: dict[str, Any], json_url: str, website: str) -> s
         if history
         else ""
     )
+    apps = create_apps_table(
+        summary.get("calls_per_app") or [], summary.get("calls_per_app_since")
+    )
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -276,6 +312,7 @@ def render_stats_page(summary: dict[str, Any], json_url: str, website: str) -> s
   {f'<div class="notes"><ul>{notes}</ul></div>' if notes else ""}
   {charts}
   <section><h2>Most used tools</h2>{create_tools_table(summary.get("top_tools") or [], total or 1)}</section>
+  <section><h2>Calls per app</h2>{apps}</section>
   <footer>Updates every 5 minutes. The same figures as JSON: <code>curl {escape(json_url)}</code>.<br>
   Set it up yourself: <a href="{escape(website)}">Finance Database MCP</a>.</footer>
 </main>
