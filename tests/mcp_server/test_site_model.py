@@ -30,7 +30,7 @@ def test_icons_and_root_page_are_served() -> None:
     assert "<title>Finance Database MCP</title>" in page.text
     assert 'href="/favicon-32.png"' in page.text
     assert "https://example.com/mcp" in page.text
-    assert "<code>http://testserver/mcp</code>" in page.text
+    assert '<code class="url">http://testserver/mcp</code>' in page.text
 
 
 def test_the_domain_verification_token_is_served_only_while_it_is_set(
@@ -63,7 +63,7 @@ def test_browsers_get_the_setup_page_and_mcp_clients_do_not() -> None:
         )
         assert browser.status_code == 200
         assert browser.headers["content-type"].startswith("text/html")
-        assert "Setup guide and documentation" in browser.text
+        assert "Add it to your assistant" in browser.text
 
         stream = client.get("/mcp", headers={"Accept": "text/event-stream, text/html"})
         assert "Setup guide" not in stream.text
