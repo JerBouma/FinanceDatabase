@@ -36,18 +36,12 @@ Some key statistics of the database:
 <!-- STATISTICS:END -->
 
 ___
-**🔌 Use it in your AI assistant**
+**🔌 Use it in your AI assistant.** The [Finance Database MCP server](https://www.jeroenbouma.com/projects/financedatabase/mcp) lets your assistant explore the symbols in plain English, without an API key or sign-in. Server URL: `https://financedatabase.jeroenbouma.com/mcp`
 
-The Finance Database is also available as an [MCP Server](https://www.jeroenbouma.com/projects/financedatabase/mcp), so you can explore the symbols in plain English without writing code. It is hosted, needs no sign-in and no API key:
-
-```
-https://financedatabase.jeroenbouma.com/mcp
-```
-
-- **ChatGPT:** add it as a custom MCP server, see [MCP Server](#mcp-server).
-- **Claude:** add it as a custom connector, or install the plugin from `plugins/claude`.
-- **Claude Code, VS Code, Cursor, Windsurf:** paste the URL, see [MCP Server](#mcp-server).
-- **Other clients:** any client that supports remote MCP servers takes the URL. To run it on your own computer, use `uvx --from "financedatabase[mcp]" financedatabase-mcp-setup`.
+- **ChatGPT**: add it as a custom plugin ([steps](https://www.jeroenbouma.com/projects/financedatabase/mcp#remote-chatgpt))
+- **Claude**: add it as a custom connector ([steps](https://www.jeroenbouma.com/projects/financedatabase/mcp#remote-claude-ai))
+- **Gemini**: add it as a custom MCP server ([steps](https://www.jeroenbouma.com/projects/financedatabase/mcp#remote-gemini))
+- **Other clients**: Copilot, Claude Code, Cursor, VS Code and more, or run it on your own machine ([all guides](https://www.jeroenbouma.com/projects/financedatabase/mcp#installation))
 ___
 
 # Table of Contents
@@ -386,46 +380,35 @@ This works for the other asset classes too. For example, Ethereum quoted in BTC,
 
 # MCP Server
 
-The Finance Database MCP Server gives any AI assistant that supports the [Model Context Protocol](https://modelcontextprotocol.io) (MCP) direct access to the database. Ask in plain English for, say, every mid cap semiconductor company in Taiwan or the bond ETFs of a given issuer, and the assistant queries the database on your behalf. No API key is needed. Find the tools, example prompts and how to host the server yourself in the [MCP Server Documentation](https://www.jeroenbouma.com/projects/financedatabase/mcp).
+The [Finance Database MCP server](https://www.jeroenbouma.com/projects/financedatabase/mcp) gives AI assistants direct access to the database. Ask in plain English for, say, every mid cap semiconductor company in Taiwan or the bond ETFs of a given issuer, and the assistant queries the database on your behalf. The hosted server needs nothing installed and no API key or sign-in. See the [privacy policy](PRIVACY.md) for what it processes.
 
-### Remote server
+```text
+https://financedatabase.jeroenbouma.com/mcp
+```
 
-Connect directly to the hosted server at `https://financedatabase.jeroenbouma.com/mcp`. Nothing needs to be installed locally and no API key or sign-in is required. See the [privacy policy](PRIVACY.md) for what the hosted server processes.
+### ChatGPT
 
-| Client | Steps |
-|:---|:---|
-| **ChatGPT** | Settings → Plugins → + → Add custom MCP server → paste the URL → no authentication |
-| **Claude Desktop** | Customize → Connectors → Add custom connector → paste the URL |
-| **Claude.ai** | Customize → Connectors → Add custom connector → paste the URL |
-| **Claude Code** | `claude mcp add --transport http finance-database https://financedatabase.jeroenbouma.com/mcp` |
-| **VS Code** | Command Palette → MCP: Add Server → HTTP → paste the URL |
-| **Cursor** | Settings → Features → MCP Servers → Add new → http → paste the URL |
-| **Windsurf** | Settings → MCP Servers → Add Server → Remote/HTTP → paste the URL |
+1. Open [Plugins](https://chatgpt.com/plugins), click **+** and choose **Add custom MCP server**
+2. Paste the server URL
+3. Choose **No authentication** and create it as a plugin
 
-The plugins that connect to this same server live in [`plugins/`](plugins): `plugins/claude` for Claude and `plugins/chatgpt`, the package for ChatGPT's plugin directory. Both come with skills for finding peers, screening a market, finding ETFs and identifying symbols.
+### Claude
 
-### Local installation
+1. Open **Customize → Connectors** and choose **Add custom connector**
+2. Paste the server URL
+3. Save it
 
-Run the setup wizard — it locates your client's config file and writes the MCP entry automatically:
+The [`plugins/claude`](plugins/claude) folder holds the Claude plugin with a skill for the tools, and [`plugins/chatgpt`](plugins/chatgpt) the package for ChatGPT's plugin directory.
+
+### Other Clients
+
+Gemini, Copilot, Claude Code, Codex CLI, Cursor, VS Code and Windsurf each have a step-by-step guide on the [MCP page](https://www.jeroenbouma.com/projects/financedatabase/mcp#installation). Any other client that supports remote MCP servers takes the server URL. You can also download the [MCPB bundle](https://github.com/JerBouma/FinanceDatabase/releases/latest/download/financedatabase.mcpb) for Claude Desktop.
+
+To run the server on your own machine instead, one command finds your clients' config files and writes the entry:
 
 ```bash
 uvx --from "financedatabase[mcp]" financedatabase-mcp-setup
 ```
-
-For manual config, add the following to your client's MCP config file (e.g. `claude_desktop_config.json` or `.cursor/mcp.json`; VS Code's `.vscode/mcp.json` uses `servers` instead of `mcpServers`):
-
-```json
-{
-  "mcpServers": {
-    "finance-database": {
-      "command": "uvx",
-      "args": ["--from", "financedatabase[mcp]", "financedatabase-mcp"]
-    }
-  }
-}
-```
-
-Alternatively, download the [Finance Database MCPB bundle](https://github.com/JerBouma/FinanceDatabase/releases/latest/download/financedatabase.mcpb) and open it with Claude Desktop.
 
 # Questions & Answers
 
