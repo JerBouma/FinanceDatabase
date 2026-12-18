@@ -36,12 +36,18 @@ Some key statistics of the database:
 <!-- STATISTICS:END -->
 
 ___
-**🔌 The Finance Database is also available as an [MCP Server](https://www.jeroenbouma.com/projects/financedatabase/mcp)**
+**🔌 Use it in your AI assistant**
 
-Explore all 300,000+ symbols from Claude, Copilot, Cursor, Windsurf or any MCP-compatible client without writing code. No API key needed.
+The Finance Database is also available as an [MCP Server](https://www.jeroenbouma.com/projects/financedatabase/mcp), so you can explore the symbols in plain English without writing code. It is hosted, needs no sign-in and no API key:
 
-- **Hosted:** connect to `https://financedatabase.jeroenbouma.com/mcp` — nothing to install and no API key.
-- **Local:** `uvx --from "financedatabase[mcp]" financedatabase-mcp-setup` — sets up your client config automatically. See [MCP Server Documentation](https://www.jeroenbouma.com/projects/financedatabase/mcp#local-clients) for manual setup.
+```
+https://financedatabase.jeroenbouma.com/mcp
+```
+
+- **ChatGPT:** add it as a custom MCP server, see [MCP Server](#mcp-server).
+- **Claude:** add it as a custom connector, or install the plugin from `plugins/claude`.
+- **Claude Code, VS Code, Cursor, Windsurf:** paste the URL, see [MCP Server](#mcp-server).
+- **Other clients:** any client that supports remote MCP servers takes the URL. To run it on your own computer, use `uvx --from "financedatabase[mcp]" financedatabase-mcp-setup`.
 ___
 
 # Table of Contents
@@ -388,12 +394,15 @@ Connect directly to the hosted server at `https://financedatabase.jeroenbouma.co
 
 | Client | Steps |
 |:---|:---|
+| **ChatGPT** | Settings → Plugins → + → Add custom MCP server → paste the URL → no authentication |
 | **Claude Desktop** | Customize → Connectors → Add custom connector → paste the URL |
 | **Claude.ai** | Customize → Connectors → Add custom connector → paste the URL |
 | **Claude Code** | `claude mcp add --transport http finance-database https://financedatabase.jeroenbouma.com/mcp` |
 | **VS Code** | Command Palette → MCP: Add Server → HTTP → paste the URL |
 | **Cursor** | Settings → Features → MCP Servers → Add new → http → paste the URL |
 | **Windsurf** | Settings → MCP Servers → Add Server → Remote/HTTP → paste the URL |
+
+The plugins that connect to this same server live in [`plugins/`](plugins): `plugins/claude` for Claude and `plugins/chatgpt`, the package for ChatGPT's plugin directory. Both come with skills for finding peers, screening a market, finding ETFs and identifying symbols.
 
 ### Local installation
 
