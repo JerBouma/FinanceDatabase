@@ -290,6 +290,7 @@ class AssetToolRegistry:
                 annotations=ToolAnnotations(
                     title=spec.display_name,
                     readOnlyHint=True,
+                    destructiveHint=False,
                     idempotentHint=True,
                     openWorldHint=False,
                 ),

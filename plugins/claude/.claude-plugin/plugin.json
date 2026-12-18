@@ -1,0 +1,21 @@
+{
+  "name": "financedatabase",
+  "displayName": "Finance Database",
+  "version": "2.5.2",
+  "description": "A categorised map of 300,000+ financial symbols: equities, ETFs, indices, currencies and cryptocurrencies by sector, industry, country, exchange, market cap tier, ETF category and issuer. Find a ticker from a name or ISIN, list the peers of a company or screen a market.",
+  "author": {
+    "name": "Jeroen Bouma",
+    "url": "https://www.jeroenbouma.com"
+  },
+  "homepage": "https://www.jeroenbouma.com/projects/financedatabase/mcp",
+  "repository": "https://github.com/JerBouma/FinanceDatabase",
+  "license": "MIT",
+  "keywords": ["finance", "stocks", "etf", "tickers", "isin", "sectors", "industries", "classification", "symbols", "screening"],
+  "icon": "./icon.png",
+  "mcpServers": {
+    "financedatabase": {
+      "type": "http",
+      "url": "https://financedatabase.jeroenbouma.com/mcp"
+    }
+  }
+}

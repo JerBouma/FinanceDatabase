@@ -20,8 +20,7 @@ server:
     with primary listings, ordered by market cap tier (the database holds tiers,
     not exact market caps) and, within a tier, by the number of exchanges an
     instrument is listed on. Symbols follow Yahoo Finance conventions (EURUSD=X for
-    currencies, BTC-USD for cryptocurrencies); the Finance Toolkit, which provides
-    prices and fundamentals for these symbols, writes those two as EURUSD and BTCUSD.
+    currencies, BTC-USD for cryptocurrencies).
 
 # Every response is bounded so no call can return the full dataset.
 limits:
@@ -268,5 +267,4 @@ prompts:
       best match, followed by other listings of the same instrument.
       Then give per instrument its symbol, asset class, exchange, currency and
       classification, and say where the match is unsure or there is none. Symbols follow
-      Yahoo Finance; the Finance Toolkit writes currencies and cryptocurrencies without
-      =X and the dash (EURUSD, BTCUSD).
+      Yahoo Finance conventions (EURUSD=X for currencies, BTC-USD for cryptocurrencies).

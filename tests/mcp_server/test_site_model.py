@@ -33,6 +33,24 @@ def test_icons_and_root_page_are_served() -> None:
     assert "<code>http://testserver/mcp</code>" in page.text
 
 
+def test_the_domain_verification_token_is_served_only_while_it_is_set(
+    monkeypatch,
+) -> None:
+    """Test that the OpenAI domain verification route exists only with its variable."""
+    path = "/.well-known/openai-apps-challenge"
+    monkeypatch.delenv("FD_MCP_OPENAI_APPS_CHALLENGE", raising=False)
+    mcp = FastMCP(name="Finance Database")
+    register_site_routes(mcp, "https://example.com/mcp")
+    assert TestClient(mcp.streamable_http_app()).get(path).status_code == 404
+
+    monkeypatch.setenv("FD_MCP_OPENAI_APPS_CHALLENGE", " token-123 \n")
+    mcp = FastMCP(name="Finance Database")
+    register_site_routes(mcp, "https://example.com/mcp")
+    response = TestClient(mcp.streamable_http_app()).get(path)
+    assert response.status_code == 200 and response.text == "token-123"
+    assert response.headers["content-type"].startswith("text/plain")
+
+
 def test_browsers_get_the_setup_page_and_mcp_clients_do_not() -> None:
     """Test that a browser opening the MCP endpoint gets the setup page and MCP clients pass through."""
     mcp = FastMCP(name="Finance Database")

@@ -8,6 +8,12 @@ services:
   finance-database-mcp:
     build: .
     restart: unless-stopped
+    # Request logs stay in three files of at most 10 MB and go when the container is recreated.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
       - "8000:8000"
     environment:
@@ -20,6 +26,9 @@ services:
       FD_MCP_ANALYTICS: "${FD_MCP_ANALYTICS:-0}"
       # Optional secret users are hashed with; without it one is kept in the volume.
       FD_MCP_SECRET_KEY: "${FD_MCP_SECRET_KEY:-}"
+      # The token of OpenAI's domain verification, served at /.well-known/openai-apps-challenge
+      # while it is set (the server reads it at start).
+      FD_MCP_OPENAI_APPS_CHALLENGE: "${FD_MCP_OPENAI_APPS_CHALLENGE:-}"
     volumes:
       # Keeps the downloaded database across restarts, so it isn't fetched again.
       - fd_cache:/data/financedatabase

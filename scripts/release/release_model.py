@@ -14,6 +14,7 @@ from pathlib import Path
 BRANCH = re.compile(r"feature/v(\d+\.\d+\.\d+)")
 BUNDLE = Path("financedatabase") / "mcp_server" / "mcpb"
 PIN = "financedatabase[mcp]=="
+CLAUDE_PLUGIN = Path("plugins") / "claude" / ".claude-plugin" / "plugin.json"
 
 
 def get_file_versions(root: Path) -> dict[str, str]:
@@ -39,6 +40,9 @@ def get_file_versions(root: Path) -> dict[str, str]:
             if package["name"] == "financedatabase"
         ),
         "server.json version": server["version"],
+        "plugins/claude/plugin.json": json.loads((root / CLAUDE_PLUGIN).read_text())[
+            "version"
+        ],
         "mcpb/manifest.json": json.loads((root / BUNDLE / "manifest.json").read_text())[
             "version"
         ],

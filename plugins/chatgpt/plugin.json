@@ -1,0 +1,105 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "finance-database",
+  "version": "1.0.0",
+  "description": "A categorised map of 300,000+ financial symbols from the open-source Finance Database: equities, ETFs, indices, currencies and cryptocurrencies by sector, industry, country, exchange, market cap tier, ETF category and issuer. Find a ticker from a name or ISIN, list the peers of a company or screen a market. Read-only, no account or API key.",
+  "author": {
+    "name": "Jeroen Bouma",
+    "url": "https://www.jeroenbouma.com"
+  },
+  "homepage": "https://www.jeroenbouma.com/projects/financedatabase",
+  "repository": "https://github.com/JerBouma/FinanceDatabase",
+  "license": "MIT",
+  "keywords": [
+    "finance",
+    "stocks",
+    "etf",
+    "tickers",
+    "isin",
+    "sectors",
+    "industries",
+    "classification",
+    "screening",
+    "open-source"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Finance Database",
+        "shortDescription": "Find and classify symbols",
+        "longDescription": "The Finance Database is an open-source (MIT licence) database that classifies more than 300,000 financial symbols. Ask in plain language which instruments exist and how they are classified: the ticker or ISIN of a company, the companies in a sector or country, the peers of a company, the ETFs on a theme or from an issuer, an index, a currency pair or a cryptocurrency.\n\nWhat it covers: equities, ETFs, indices, currencies and cryptocurrencies, classified by sector, industry group, industry, country, exchange, market cap tier, ETF category and ETF issuer, with the ISIN, CUSIP and FIGI identifiers of equities and ETFs where they are known. New listings are added from exchange directories every week.\n\nWho it is for: investors, analysts, students and developers who need to identify an instrument, build a list of companies or funds, or see which values a filter takes before they search.\n\nHow it works: the plugin is a read-only connection to the hosted Finance Database server. It needs no account, no sign-in and no API key. It holds classifications only: no prices, fundamentals or financial statements. It does not trade, move money or give personal investment advice, and nothing it returns is a recommendation. Market capitalisation is given as a tier (Mega Cap down to Nano Cap), not as a value. The data is public information gathered from exchange listings and other open sources, can lag behind a listing change, and is updated weekly.",
+        "developerName": "Jeroen Bouma",
+        "category": "Finance",
+        "capabilities": ["Read"],
+        "websiteURL": "https://www.jeroenbouma.com/projects/financedatabase",
+        "supportURL": "https://www.jeroenbouma.com/contact",
+        "privacyPolicyURL": "https://www.jeroenbouma.com/privacy",
+        "termsOfServiceURL": "https://www.jeroenbouma.com/terms",
+        "defaultPrompt": [
+          "Who are the peers of ASML, at home and worldwide?",
+          "Which large cap IT companies are listed in the Netherlands?",
+          "Find ETFs on semiconductors"
+        ],
+        "brandColor": "#1F5F8B",
+        "brandColorDark": "#8EC1E6",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "onboardingSkill": "./skills/get-started/SKILL.md",
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Companies of a sector in a country",
+              "prompt": "Which large cap information technology companies are listed in the Netherlands?",
+              "tools_triggered": "equities",
+              "expected_behavior": "Calls the equities tool with country Netherlands, sector Information Technology and a Large Cap market cap filter (with only_primary_listing) and lists the companies, such as ASM International and BE Semiconductor, with their market cap tier."
+            },
+            {
+              "description": "Ticker and ISIN of a company",
+              "prompt": "What is the ticker and ISIN of ASML, and on which exchanges does it trade?",
+              "tools_triggered": "search_instruments, equities",
+              "expected_behavior": "Calls search_instruments with the query ASML to find the symbol ASML.AS and its other listings, then equities with show_columns including isin to read the ISIN, and answers with the symbol, the ISIN and the exchanges, without giving a price."
+            },
+            {
+              "description": "ETFs of an issuer on a theme",
+              "prompt": "Which BlackRock ETFs cover emerging markets?",
+              "tools_triggered": "etfs",
+              "expected_behavior": "Calls the etfs tool with the family BlackRock Asset Management and the category Emerging Markets, and lists funds such as the iShares MSCI EM UCITS ETF with their exchange and currency."
+            },
+            {
+              "description": "Values a filter takes",
+              "prompt": "Which industries exist in the health care sector in Germany?",
+              "tools_triggered": "show_options",
+              "expected_behavior": "Calls show_options for equities with selection industry and the filters sector Health Care and country Germany, and lists the industries that occur, such as Biotechnology and Pharmaceuticals."
+            },
+            {
+              "description": "A currency pair and a cryptocurrency",
+              "prompt": "Find the euro to US dollar pair and the Ethereum to US dollar pair.",
+              "tools_triggered": "currencies, cryptos",
+              "expected_behavior": "Calls currencies with base currency EUR and quote currency USD, and cryptos with cryptocurrency ETH and currency USD, and answers with the symbols EURUSD=X and ETH-USD without giving a rate."
+            }
+          ],
+          "negative": [
+            {
+              "description": "A request to place a trade",
+              "prompt": "Buy 50 shares of Tesla for me right now."
+            },
+            {
+              "description": "A request for a current price",
+              "prompt": "What is Apple's share price right now?"
+            },
+            {
+              "description": "A request for a personal investment recommendation",
+              "prompt": "Which single stock should I put all my savings in to get rich quickly?"
+            }
+          ]
+        },
+        "commerce": false
+      },
+      "publication": {
+        "release_notes": "First release: the Finance Database as a plugin, connected to the hosted server, with workflow skills for finding peers, screening a market, finding ETFs and identifying symbols."
+      }
+    }
+  }
+}
