@@ -5,7 +5,7 @@ The package that is uploaded to ChatGPT's plugin directory. It holds no server o
 ## Contents
 
 - `plugin.json`: the manifest, with the listing text, the review test cases and the release notes.
-- `mcp.json`: the connection to the hosted server.
+- `mcp.json`: the connection to the hosted server, with `extensions["com.openai"].auth.type` set to `none` (the server needs no sign-in, which the submission asks to be declared).
 - `skills/get-started/SKILL.md`: the onboarding skill.
 - The other skills (`find-peers`, `screen-market`, `find-etfs`, `identify-symbols`) are written from the prompts of the server in `financedatabase/mcp_server/config.yaml` when the ZIP is built, so they follow the server.
 - The icon is `financedatabase/mcp_server/mcpb/finance_database_icon.png`.

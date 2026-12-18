@@ -358,10 +358,9 @@ def validate_package(package: dict[str, bytes]) -> list[str]:
             check_https(server.get("url"), 2048) and server["url"].startswith(SERVER),
             "server url must be the hosted server over HTTPS",
         )
-        check(
-            "headers" not in server and "extensions" not in server,
-            "the server needs no headers and no sign-in",
-        )
+        check("headers" not in server, "the server needs no headers")
+        auth = server.get("extensions", {}).get("com.openai", {}).get("auth", {})
+        check(auth == {"type": "none"}, "auth.type must be declared as none")
 
     skills = [path for path in package if path.startswith("skills/")]
     check(bool(skills), "at least one skill")
