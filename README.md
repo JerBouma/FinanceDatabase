@@ -29,9 +29,9 @@ Some key statistics of the database:
 | 💼 | **Funds** | 57,761 | 29 | 1,534 fund families · 70 categories |
 | 📈 | **Indices** | 82,446 | 64 | 42 categories |
 | 💱 | **Currencies** | 2,516 | – | 177 currencies |
-| 🪙 | **Cryptocurrencies** | 6,117 | – | 716 coins · 12 quote currencies |
+| 🪙 | **Cryptocurrencies** | 6,125 | – | 717 coins · 12 quote currencies |
 | 🏦 | **Money Markets** | 1,225 | 4 | 131 fund families |
-| | **Total** | **306,089** | | |
+| | **Total** | **306,097** | | |
 
 <!-- STATISTICS:END -->
 
