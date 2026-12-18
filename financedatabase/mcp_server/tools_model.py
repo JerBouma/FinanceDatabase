@@ -85,6 +85,7 @@ class UtilityToolRegistry:
                 annotations=ToolAnnotations(
                     title=title,
                     readOnlyHint=True,
+                    destructiveHint=False,
                     idempotentHint=True,
                     openWorldHint=False,
                 ),

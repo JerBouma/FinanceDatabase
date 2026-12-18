@@ -4,8 +4,8 @@
 [![GitHub Sponsors](https://img.shields.io/badge/Sponsor_this_Project-grey?logo=github)](https://github.com/sponsors/JerBouma)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-grey?logo=buymeacoffee)](https://www.buymeacoffee.com/jerbouma)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-grey?logo=Linkedin&logoColor=white)](https://www.linkedin.com/in/boumajeroen/)
-[![MCP Server](https://img.shields.io/badge/MCP_Server-grey?logo=modelcontextprotocol)](https://www.jeroenbouma.com/projects/financedatabase/mcp)
-[![Download MCP Bundle](https://img.shields.io/badge/Download_MCP_Bundle-grey?logo=anthropic)](https://github.com/JerBouma/FinanceDatabase/releases/latest/download/financedatabase.mcpb)
+[![Add to Claude](https://img.shields.io/badge/Add_to_Claude-D97757?logo=claude&logoColor=white)](https://www.jeroenbouma.com/projects/financedatabase/mcp#remote-claude-ai)
+[![Add to ChatGPT](https://img.shields.io/badge/Add_to_ChatGPT-000000?logo=data:image/svg%2bxml;base64,PHN2ZyByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBmaWxsPSJ3aGl0ZSIgZD0iTTIyLjI4MTkgOS44MjExYTUuOTg0NyA1Ljk4NDcgMCAwIDAtLjUxNTctNC45MTA4IDYuMDQ2MiA2LjA0NjIgMCAwIDAtNi41MDk4LTIuOUE2LjA2NTEgNi4wNjUxIDAgMCAwIDQuOTgwNyA0LjE4MThhNS45ODQ3IDUuOTg0NyAwIDAgMC0zLjk5NzcgMi45IDYuMDQ2MiA2LjA0NjIgMCAwIDAgLjc0MjcgNy4wOTY2IDUuOTggNS45OCAwIDAgMCAuNTExIDQuOTEwNyA2LjA1MSA2LjA1MSAwIDAgMCA2LjUxNDYgMi45MDAxQTUuOTg0NyA1Ljk4NDcgMCAwIDAgMTMuMjU5OSAyNGE2LjA1NTcgNi4wNTU3IDAgMCAwIDUuNzcxOC00LjIwNTggNS45ODk0IDUuOTg5NCAwIDAgMCAzLjk5NzctMi45MDAxIDYuMDU1NyA2LjA1NTcgMCAwIDAtLjc0NzUtNy4wNzI5em0tOS4wMjIgMTIuNjA4MWE0LjQ3NTUgNC40NzU1IDAgMCAxLTIuODc2NC0xLjA0MDhsLjE0MTktLjA4MDQgNC43NzgzLTIuNzU4MmEuNzk0OC43OTQ4IDAgMCAwIC4zOTI3LS42ODEzdi02LjczNjlsMi4wMiAxLjE2ODZhLjA3MS4wNzEgMCAwIDEgLjAzOC4wNTJ2NS41ODI2YTQuNTA0IDQuNTA0IDAgMCAxLTQuNDk0NSA0LjQ5NDR6bS05LjY2MDctNC4xMjU0YTQuNDcwOCA0LjQ3MDggMCAwIDEtLjUzNDYtMy4wMTM3bC4xNDIuMDg1MiA0Ljc4MyAyLjc1ODJhLjc3MTIuNzcxMiAwIDAgMCAuNzgwNiAwbDUuODQyOC0zLjM2ODV2Mi4zMzI0YS4wODA0LjA4MDQgMCAwIDEtLjAzMzIuMDYxNUw5Ljc0IDE5Ljk1MDJhNC40OTkyIDQuNDk5MiAwIDAgMS02LjE0MDgtMS42NDY0ek0yLjM0MDggNy44OTU2YTQuNDg1IDQuNDg1IDAgMCAxIDIuMzY1NS0xLjk3MjhWMTEuNmEuNzY2NC43NjY0IDAgMCAwIC4zODc5LjY3NjVsNS44MTQ0IDMuMzU0My0yLjAyMDEgMS4xNjg1YS4wNzU3LjA3NTcgMCAwIDEtLjA3MSAwbC00LjgzMDMtMi43ODY1QTQuNTA0IDQuNTA0IDAgMCAxIDIuMzQwOCA3Ljg3MnptMTYuNTk2MyAzLjg1NThMMTMuMTAzOCA4LjM2NCAxNS4xMTkyIDcuMmEuMDc1Ny4wNzU3IDAgMCAxIC4wNzEgMGw0LjgzMDMgMi43OTEzYTQuNDk0NCA0LjQ5NDQgMCAwIDEtLjY3NjUgOC4xMDQydi01LjY3NzJhLjc5Ljc5IDAgMCAwLS40MDctLjY2N3ptMi4wMTA3LTMuMDIzMWwtLjE0Mi0uMDg1Mi00Ljc3MzUtMi43ODE4YS43NzU5Ljc3NTkgMCAwIDAtLjc4NTQgMEw5LjQwOSA5LjIyOTdWNi44OTc0YS4wNjYyLjA2NjIgMCAwIDEgLjAyODQtLjA2MTVsNC44MzAzLTIuNzg2NmE0LjQ5OTIgNC40OTkyIDAgMCAxIDYuNjgwMiA0LjY2ek04LjMwNjUgMTIuODYzbC0yLjAyLTEuMTYzOGEuMDgwNC4wODA0IDAgMCAxLS4wMzgtLjA1NjdWNi4wNzQyYTQuNDk5MiA0LjQ5OTIgMCAwIDEgNy4zNzU3LTMuNDUzN2wtLjE0Mi4wODA1TDguNzA0IDUuNDU5YS43OTQ4Ljc5NDggMCAwIDAtLjM5MjcuNjgxM3ptMS4wOTc2LTIuMzY1NGwyLjYwMi0xLjQ5OTggMi42MDY5IDEuNDk5OHYyLjk5OTRsLTIuNTk3NCAxLjQ5OTctMi42MDY3LTEuNDk5N1oiLz48L3N2Zz4%3D)](https://www.jeroenbouma.com/projects/financedatabase/mcp#remote-chatgpt)
 [![Documentation](https://img.shields.io/badge/Documentation-grey?logo=readme)](https://www.jeroenbouma.com/projects/financedatabase)
 [![Database Explorer](https://img.shields.io/badge/Database_Explorer-grey?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTAiIGN5PSIxMCIgcj0iNi41Ii8+PHBhdGggZD0iTTE1IDE1bDYgNiIvPjwvc3ZnPg==)](https://www.jeroenbouma.com/projects/financedatabase/explorer)
 [![Supported Python Versions](https://img.shields.io/pypi/pyversions/financedatabase)](https://pypi.org/project/financedatabase/)
@@ -36,12 +36,12 @@ Some key statistics of the database:
 <!-- STATISTICS:END -->
 
 ___
-**🔌 The Finance Database is also available as an [MCP Server](https://www.jeroenbouma.com/projects/financedatabase/mcp)**
+**🔌 Use it in your AI assistant.** The [Finance Database MCP server](https://www.jeroenbouma.com/projects/financedatabase/mcp) lets your assistant explore the symbols in plain English, without an API key or sign-in. Server URL: `https://financedatabase.jeroenbouma.com/mcp`
 
-Explore all 300,000+ symbols from Claude, Copilot, Cursor, Windsurf or any MCP-compatible client without writing code. No API key needed.
-
-- **Hosted:** connect to `https://financedatabase.jeroenbouma.com/mcp` — nothing to install and no API key.
-- **Local:** `uvx --from "financedatabase[mcp]" financedatabase-mcp-setup` — sets up your client config automatically. See [MCP Server Documentation](https://www.jeroenbouma.com/projects/financedatabase/mcp#local-clients) for manual setup.
+- **ChatGPT**: add it as a custom plugin ([steps](https://www.jeroenbouma.com/projects/financedatabase/mcp#remote-chatgpt))
+- **Claude**: add it as a custom connector ([steps](https://www.jeroenbouma.com/projects/financedatabase/mcp#remote-claude-ai))
+- **Gemini**: add it as a custom MCP server ([steps](https://www.jeroenbouma.com/projects/financedatabase/mcp#remote-gemini))
+- **Other clients**: Copilot, Claude Code, Cursor, VS Code and more, or run it on your own machine ([all guides](https://www.jeroenbouma.com/projects/financedatabase/mcp#installation))
 ___
 
 # Table of Contents
@@ -77,11 +77,11 @@ No API key is needed. Each asset class is downloaded once and cached locally, se
 
 # Functionality
 
-This section is an introduction to the FinanceDatabase. Search and filter the database in your browser, and copy any selection as Python code, with the Database Explorer.
+This section is an introduction to the FinanceDatabase. Search and filter the database in your browser with the Database Explorer, then use the same selection in two ways: copy it as Python code (the `financedatabase` package, explained below), or ask for it in plain English through the [MCP server](#mcp-server) from Claude, ChatGPT or any MCP client.
 
 ___
 
-<b><div align="center">Open the Database Explorer <a href="https://www.jeroenbouma.com/projects/financedatabase/explorer">here</a>.</div></b>
+<b><div align="center">Open the Database Explorer <a href="https://www.jeroenbouma.com/projects/financedatabase/explorer">here</a>, or connect the <a href="#mcp-server">MCP server</a> to your AI assistant.</div></b>
 ___
 
 A basic example of how to use the FinanceDatabase is shown below. Every code snippet in the sections that follow builds on this same `equities` instance. Initialization of each asset class is only required <u>once</u>, so save it to a variable to query the database much more quickly.
@@ -380,43 +380,35 @@ This works for the other asset classes too. For example, Ethereum quoted in BTC,
 
 # MCP Server
 
-The Finance Database MCP Server gives any AI assistant that supports the [Model Context Protocol](https://modelcontextprotocol.io) (MCP) direct access to the database. Ask in plain English for, say, every mid cap semiconductor company in Taiwan or the bond ETFs of a given issuer, and the assistant queries the database on your behalf. No API key is needed. Find the tools, example prompts and how to host the server yourself in the [MCP Server Documentation](https://www.jeroenbouma.com/projects/financedatabase/mcp).
+The [Finance Database MCP server](https://www.jeroenbouma.com/projects/financedatabase/mcp) gives AI assistants direct access to the database. Ask in plain English for, say, every mid cap semiconductor company in Taiwan or the bond ETFs of a given issuer, and the assistant queries the database on your behalf. The hosted server needs nothing installed and no API key or sign-in. See the [privacy policy](PRIVACY.md) for what it processes.
 
-### Remote server
+```text
+https://financedatabase.jeroenbouma.com/mcp
+```
 
-Connect directly to the hosted server at `https://financedatabase.jeroenbouma.com/mcp`. Nothing needs to be installed locally and no API key or sign-in is required. See the [privacy policy](PRIVACY.md) for what the hosted server processes.
+### ChatGPT
 
-| Client | Steps |
-|:---|:---|
-| **Claude Desktop** | Customize → Connectors → Add custom connector → paste the URL |
-| **Claude.ai** | Customize → Connectors → Add custom connector → paste the URL |
-| **Claude Code** | `claude mcp add --transport http finance-database https://financedatabase.jeroenbouma.com/mcp` |
-| **VS Code** | Command Palette → MCP: Add Server → HTTP → paste the URL |
-| **Cursor** | Settings → Features → MCP Servers → Add new → http → paste the URL |
-| **Windsurf** | Settings → MCP Servers → Add Server → Remote/HTTP → paste the URL |
+1. Open [Plugins](https://chatgpt.com/plugins), click **+** and choose **Add custom MCP server**
+2. Paste the server URL
+3. Choose **No authentication** and create it as a plugin
 
-### Local installation
+### Claude
 
-Run the setup wizard — it locates your client's config file and writes the MCP entry automatically:
+1. Open **Customize → Connectors** and choose **Add custom connector**
+2. Paste the server URL
+3. Save it
+
+The [`plugins/claude`](plugins/claude) folder holds the Claude plugin with a skill for the tools, and [`plugins/chatgpt`](plugins/chatgpt) the package for ChatGPT's plugin directory.
+
+### Other Clients
+
+Gemini, Copilot, Claude Code, Codex CLI, Cursor, VS Code and Windsurf each have a step-by-step guide on the [MCP page](https://www.jeroenbouma.com/projects/financedatabase/mcp#installation). Any other client that supports remote MCP servers takes the server URL. You can also download the [MCPB bundle](https://github.com/JerBouma/FinanceDatabase/releases/latest/download/financedatabase.mcpb) for Claude Desktop.
+
+To run the server on your own machine instead, one command finds your clients' config files and writes the entry:
 
 ```bash
 uvx --from "financedatabase[mcp]" financedatabase-mcp-setup
 ```
-
-For manual config, add the following to your client's MCP config file (e.g. `claude_desktop_config.json` or `.cursor/mcp.json`; VS Code's `.vscode/mcp.json` uses `servers` instead of `mcpServers`):
-
-```json
-{
-  "mcpServers": {
-    "finance-database": {
-      "command": "uvx",
-      "args": ["--from", "financedatabase[mcp]", "financedatabase-mcp"]
-    }
-  }
-}
-```
-
-Alternatively, download the [Finance Database MCPB bundle](https://github.com/JerBouma/FinanceDatabase/releases/latest/download/financedatabase.mcpb) and open it with Claude Desktop.
 
 # Questions & Answers
 

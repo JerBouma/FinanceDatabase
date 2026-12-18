@@ -2,6 +2,7 @@
 
 __docformat__ = "google"
 
+import os
 from html import escape
 from pathlib import Path
 from typing import Any
@@ -9,6 +10,7 @@ from typing import Any
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, Response
 
+OPENAI_APPS_CHALLENGE = "FD_MCP_OPENAI_APPS_CHALLENGE"
 ICON_DIRECTORY = Path(__file__).parent / "icons"
 FULL_ICON = Path(__file__).parent / "mcpb" / "finance_database_icon.png"
 ICONS = {
@@ -146,6 +148,15 @@ def register_site_routes(mcp: Any, website: str) -> None:
                 media_type=media_type,
                 headers={"Cache-Control": "public, max-age=86400"},
             )
+
+    # The token OpenAI shows when a domain is verified for the plugin directory. The route
+    # exists only while the variable is set, so a server without it serves nothing there.
+    challenge = os.environ.get(OPENAI_APPS_CHALLENGE, "").strip()
+    if challenge:
+
+        @mcp.custom_route("/.well-known/openai-apps-challenge", methods=["GET"])
+        async def show_challenge(request: Request) -> Response:  # noqa: ARG001
+            return Response(challenge, media_type="text/plain")
 
     @mcp.custom_route("/", methods=["GET"])
     async def show_page(request: Request) -> HTMLResponse:

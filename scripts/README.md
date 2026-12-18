@@ -17,6 +17,7 @@ Repository tooling that keeps `database/` current and checks it. None of it ship
 | `check_categories.py` | after every update | Fails when an equity's categories are not in `categories.json` |
 | `validate_identifiers.py` | locally and in the test suite | Reports (and with `--apply` repairs) invalid identifiers |
 | `prepare_release.py` | on release PRs (Release) | Checks a release PR and writes its release notes |
+| `build_chatgpt_plugin.py` | locally, per upload | Builds and checks the ZIP for ChatGPT's plugin directory |
 
 Every weekly script runs with `--dry-run` (where offered) and `--database database` locally,
 for example `python scripts/update_listings.py --dry-run`.
@@ -24,8 +25,8 @@ for example `python scripts/update_listings.py --dry-run`.
 ## Releases
 
 A release is a PR from `feature/vX.Y.Z` into `main`, titled `vX.Y.Z`, with every version
-bumped (`pyproject.toml`, `uv.lock`, `server.json`, and the bundle's `manifest.json` and
-`pyproject.toml` with its pin). Package and MCP server changes go into that branch first;
+bumped (`pyproject.toml`, `uv.lock`, `server.json`, the Claude plugin's `plugin.json` and the
+bundle's `manifest.json` and `pyproject.toml` with its pin). Package and MCP server changes go into that branch first;
 data changes keep going straight to `main`. The PR description is the release text: a short
 introduction, then a `## Package` section (and other `## ` sections as needed).
 
@@ -178,3 +179,22 @@ applied, and the script never fails the pipeline.
   `README.md` is regenerated; without the markers nothing changes.
 - `validation/`: the identifier audit (ISIN, CUSIP, FIGI check digits and consistency) and the
   categories check against `categories.json`.
+
+## Plugins (`plugins/`)
+
+- `plugins/claude/`: the Claude Code plugin (`.claude-plugin/plugin.json` with the hosted server
+  URL, an icon, a README and the `financial-database` skill). Its version follows the package
+  and is checked with the other versions by `tests/test_release_model.py`.
+- `plugins/chatgpt/`: the package for ChatGPT's plugin directory (`plugin.json` with the
+  listing text and the review test cases, `mcp.json` with the hosted server, which needs no
+  sign-in, and the onboarding skill). Its `version` is its own: raise it for every new upload.
+- `build_chatgpt_plugin.py [output.zip]` writes the portable-format ZIP and, next to it, a
+  `-codex-format` twin to upload when the dashboard refuses the first. The other skills are
+  written from the prompts in `financedatabase/mcp_server/config.yaml`, so they follow the
+  server. The build checks the package against the submission rules (name and text lengths,
+  HTTPS links, square icons, brand colour contrast, five positive and three negative test
+  cases, no headers or secrets, skill front matter) and writes nothing when it finds a problem.
+- Outside the ZIP, in the ChatGPT dashboard: the verified developer identity, the domain
+  verification, a demo recording and the policy attestations. The verification token is served
+  by the hosted server at `/.well-known/openai-apps-challenge` while `FD_MCP_OPENAI_APPS_CHALLENGE`
+  is set in the `.env` next to `docker-compose.yml` on CT 116 (the server reads it at start).

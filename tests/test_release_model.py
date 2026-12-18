@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_every_version_file_carries_the_same_version() -> None:
     """Test that the package, lock, server.json and bundle all carry one version."""
     versions = get_file_versions(ROOT)
-    assert len(versions) >= 7
+    assert len(versions) >= 8
     assert len(set(versions.values())) == 1, versions
 
 

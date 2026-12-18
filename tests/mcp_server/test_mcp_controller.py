@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import threading
@@ -396,3 +397,29 @@ def test_setup_config_paths_follow_the_clients(monkeypatch, tmp_path) -> None:
         tmp_path / "AppData" / "devin" / "mcp_config.json"
     )
     assert setup_model.REMOVE_OPTION not in setup_model.CLIENT_MENU
+
+
+def test_every_tool_declares_all_three_hints(server) -> None:
+    """Test that each tool states read-only, destructive and open-world as booleans."""
+    tools = asyncio.run(server.mcp.list_tools())
+    assert len(tools) == 8
+    for tool in tools:
+        hints = tool.annotations
+        assert hints.readOnlyHint is True, tool.name
+        assert hints.destructiveHint is False, tool.name
+        assert hints.openWorldHint is False, tool.name
+
+
+def test_the_server_does_not_point_to_another_server(server) -> None:
+    """Test that no tool text, instruction or prompt tells the model to use another server."""
+    tools = asyncio.run(server.mcp.list_tools())
+    prompts = asyncio.run(server.mcp.list_prompts())
+    texts = [server.mcp.instructions or ""]
+    texts += [tool.description or "" for tool in tools]
+    texts += [prompt.description or "" for prompt in prompts]
+    for prompt in prompts:
+        rendered = asyncio.run(server.mcp.get_prompt(prompt.name, {}))
+        texts.append(rendered.messages[0].content.text)
+    assert not [
+        t for t in texts if re.search(r"toolkit|another (server|connector)", t, re.I)
+    ]
