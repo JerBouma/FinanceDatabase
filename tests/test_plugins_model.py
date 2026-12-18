@@ -58,6 +58,12 @@ def test_problems_are_found_before_the_upload() -> None:
     assert "brandColor contrast" in problems
     assert "no headers" in problems
 
+    del mcp["mcpServers"]["finance-database"]["extensions"]
+    package["mcp.json"] = json.dumps(mcp).encode()
+    assert "auth.type must be declared as none" in " | ".join(
+        plugins_model.validate_package(package)
+    )
+
 
 def test_the_codex_format_keeps_the_package() -> None:
     """Test that the Codex twin has the same skills and the connection without a type."""
@@ -68,6 +74,7 @@ def test_the_codex_format_keeps_the_package() -> None:
     assert "$schema" not in manifest and manifest["interface"]["category"] == "Finance"
     server = json.loads(codex[".mcp.json"])["mcpServers"]["finance-database"]
     assert "type" not in server and server["url"].endswith("/mcp")
+    assert server["extensions"]["com.openai"]["auth"] == {"type": "none"}
     assert {p for p in codex if p.startswith("skills/")} == {
         p for p in package if p.startswith("skills/")
     }

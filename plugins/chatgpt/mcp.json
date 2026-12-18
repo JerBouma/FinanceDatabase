@@ -3,7 +3,14 @@
   "mcpServers": {
     "finance-database": {
       "type": "streamable-http",
-      "url": "https://financedatabase.jeroenbouma.com/mcp"
+      "url": "https://financedatabase.jeroenbouma.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
     }
   }
 }

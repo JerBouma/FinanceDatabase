@@ -6,7 +6,7 @@ Ask Claude to find the ticker or ISIN of a company, the peers of a company, ever
 
 ## Getting started
 
-The plugin connects Claude to the hosted Finance Database server. No account and no API key are needed.
+The plugin connects Claude to the hosted Finance Database server, which is also in [Claude's connector directory](https://claude.ai/directory/finance-database). No account and no API key are needed.
 
 Ask in plain language, for example:
 
@@ -18,6 +18,7 @@ The included skill tells Claude which tool to use, how to filter and how to page
 
 ## Links
 
+- Claude directory: https://claude.ai/directory/finance-database
 - MCP server: https://www.jeroenbouma.com/projects/financedatabase/mcp
 - Source code and issues: https://github.com/JerBouma/FinanceDatabase
 - Privacy: https://www.jeroenbouma.com/privacy
