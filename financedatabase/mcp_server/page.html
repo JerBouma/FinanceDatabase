@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finance Database MCP</title>
+<meta name="description" content="Add the Finance Database MCP server to ChatGPT, Claude, Gemini and other AI assistants.">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root { --bg: linear-gradient(135deg, #0f172a 0%, #020617 100%); --text: #f8fafc; --text-2: #cbd5e1; --muted: #94a3b8;
+        --accent: #38bdf8; --card: rgba(30, 41, 59, 0.6); --border: rgba(255, 255, 255, 0.1); --hover: rgba(56, 189, 248, 0.3);
+        --chip: rgba(56, 189, 248, 0.14); --code: rgba(148, 163, 184, 0.1); --on-accent: #0b1220; --plate: #fff;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.25); --danger: #f87171; color-scheme: dark; }
+@media (prefers-color-scheme: light) {
+  :root { --bg: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); --text: #0f172a; --text-2: #334155; --muted: #64748b;
+          --accent: #0284c7; --card: rgba(255, 255, 255, 0.85); --border: rgba(15, 23, 42, 0.1); --hover: rgba(2, 132, 199, 0.4);
+          --chip: rgba(2, 132, 199, 0.1); --code: rgba(15, 23, 42, 0.05); --on-accent: #fff; --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+          --danger: #dc2626; color-scheme: light; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; background: var(--bg); background-attachment: fixed; color: var(--text);
+       font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5; }
+a { color: var(--accent); }
+.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round;
+    stroke-linejoin: round; }
+.top { display: flex; align-items: center; gap: 10px; max-width: 60rem; margin: 0 auto; padding: 18px 16px 0;
+    font-weight: 700; }
+.top img { width: 28px; height: 28px; border-radius: 8px; }
+.top span { color: var(--muted); font-weight: 500; }
+.top a { color: inherit; text-decoration: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 16px; border: 0;
+    border-radius: 10px;
+       background: var(--accent); color: var(--on-accent); font: inherit; font-size: 0.95rem; font-weight: 700; text-decoration: none;
+       cursor: pointer; transition: filter .15s ease, transform .15s ease; }
+.btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.btn .i { width: 16px; height: 16px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84em; }
+.foot { max-width: 60rem; margin: 0 auto; padding: 0 16px 32px; color: var(--muted); font-size: 0.82rem;
+    text-align: center; }
+.foot a { color: var(--muted); text-decoration: none; margin: 0 6px; }
+.foot a:hover { color: var(--accent); }
+
+main { max-width: 60rem; margin: 0 auto; padding: 2.4rem 16px 3rem; }
+.hero h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.15; letter-spacing: -0.02em; }
+.hero h1 span { color: var(--accent); }
+.hero .lead { max-width: 44rem; margin: 0.9rem 0 0; color: var(--text-2); font-size: 1.06rem; line-height: 1.65; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 1.6rem 0 0; }
+.fact { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.fact strong { display: block; font-size: 1.15rem; }
+.fact span { color: var(--muted); font-size: 0.82rem; }
+.ask { margin: 1.6rem 0 0; }
+.ask small { display: block; margin-bottom: 6px; color: var(--muted); font-size: 0.8rem; }
+.ask p { margin: 0; max-width: 46rem; padding: 12px 16px; border: 1px solid var(--hover);
+    border-radius: 16px 16px 16px 4px; background: var(--chip); line-height: 1.55; }
+h2 { margin: 2.4rem 0 0.4rem; font-size: 1.3rem; letter-spacing: -0.01em; }
+.sub { margin: 0 0 1rem; color: var(--muted); font-size: 0.93rem; }
+.big { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.card { --brand: var(--accent); display: flex; flex-direction: column; gap: 12px; padding: 20px;
+    border: 1px solid var(--border);
+        border-top: 3px solid var(--brand); border-radius: 16px; background: var(--card); }
+.card:hover { border-color: var(--hover); border-top-color: var(--brand); }
+.card p { flex: 1; margin: 0; color: var(--text-2); font-size: 0.95rem; }
+.head { display: flex; align-items: center; gap: 12px; }
+.head div strong { display: block; font-size: 1.2rem; line-height: 1.2; }
+.head div span { display: block; color: var(--muted); font-size: 0.85rem; }
+.plate { display: grid; place-items: center; flex: 0 0 46px; height: 46px; border: 1px solid var(--border);
+    border-radius: 12px; background: var(--plate); }
+.plate svg { width: 26px; height: 26px; }
+ol { flex: 1; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+ol li { counter-increment: s; position: relative; margin: 0 0 8px; padding-left: 30px; color: var(--text-2);
+    font-size: 0.93rem; }
+ol li::before { content: counter(s); position: absolute; left: 0; top: 1px; display: grid; place-items: center;
+    width: 21px; height: 21px;
+                border-radius: 50%; background: color-mix(in srgb, var(--brand) 16%, transparent); color: var(--brand); font-size: 11.5px; font-weight: 700; }
+.card .btn { background: var(--brand); color: #fff; }
+code.url { padding: 1px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--code);
+    overflow-wrap: anywhere; user-select: all; }
+.claude, .code { --brand: #d97757; } .chatgpt { --brand: #10a37f; } .gemini { --brand: #3186ff; } .copilot { --brand: #2870ea; }
+.grok { --brand: #111; }
+@media (prefers-color-scheme: dark) { .grok { --brand: #f5f5f5; } .grok .btn { color: #0b1220; } }
+.wide { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px;
+    padding: 16px 20px; }
+.wide ol li:last-child { margin-bottom: 0; }
+.wide .act { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+details summary { cursor: pointer; font-weight: 600; }
+details p { margin: 10px 0; color: var(--text-2); font-size: 0.92rem; }
+.more summary { color: var(--muted); font-size: 0.85rem; text-align: center; }
+.more summary:hover { color: var(--brand); }
+.more[open] summary { margin-bottom: 4px; }
+.wide .more { grid-column: 1 / -1; }
+ol.steps { margin-top: 10px; }
+ol.steps li { margin-bottom: 10px; }
+.local { margin: 1.4rem 0 0; padding: 14px 16px; border: 1px dashed var(--border); border-radius: 12px;
+    color: var(--text-2); font-size: 0.92rem; }
+.links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.links a { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border: 1px solid var(--border);
+    border-radius: 12px; background: var(--card); color: var(--text); text-decoration: none; }
+.links a .i { color: var(--accent); }
+.links a b { display: block; font-size: 0.95rem; }
+.links a small { display: block; color: var(--muted); font-size: 0.8rem; }
+.links a:hover { border-color: var(--hover); }
+@media (max-width: 860px) { .wide { grid-template-columns: 1fr; } .wide .act { align-items: stretch; } }
+@media (max-width: 700px) { .big, .links { grid-template-columns: 1fr;
+    } .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { main { padding-top: 1.6rem; } }
+</style>
+</head>
+<body>
+<header class="top"><a href="/"><img src="/icon.png" alt=""></a><a href="/">Finance Database</a><span>MCP server</span></header>
+<main>
+<section class="hero">
+  <h1>Finance Database <span>MCP</span></h1>
+  <p class="lead">Connect your AI assistant to a categorised map of equities, ETFs, indices, currencies and cryptocurrencies. Ask in plain English for a ticker, the peers of a company or every company in a sector and country, and the assistant looks it up in the open-source Finance Database.</p>
+  <div class="facts">
+    <div class="fact"><strong>5</strong><span>asset classes</span></div>
+    <div class="fact"><strong>Classified</strong><span>sector, country, exchange</span></div>
+    <div class="fact"><strong>Free</strong><span>hosted, MIT-licensed</span></div>
+    <div class="fact"><strong>No key</strong><span>no account or sign-in</span></div>
+  </div>
+  <div class="ask"><small>For example, ask:</small><p>Which Japanese semiconductor companies are listed, how large are they, and which ETFs cover the sector?</p></div>
+</section>
+<h2>Add it to your assistant</h2>
+<p class="sub">Nothing to install and nothing to sign in to. Paste this URL where your assistant asks for an MCP server: <code class="url">__URL__</code></p>
+<div class="big">
+<div class="card chatgpt"><div class="head"><span class="plate"><svg aria-hidden="true" fill="#000000" fill-rule="evenodd" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"></path></svg></span><div><strong>ChatGPT</strong><span>As a custom plugin</span></div></div><ol><li>Open Plugins, click <b>+</b> and choose <b>Add custom MCP server</b></li><li>Paste <code class="url">__URL__</code></li><li>Choose <b>No authentication</b> and create it as a plugin</li></ol><a class="btn" href="https://chatgpt.com/plugins">Open ChatGPT plugins <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+<div class="card claude"><div class="head"><span class="plate"><svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z" fill="#D97757" fill-rule="nonzero"></path></svg></span><div><strong>Claude</strong><span>Claude.ai, Desktop and mobile</span></div></div><ol><li>Open <b>Customize &rarr; Connectors</b> and choose <b>Add custom connector</b></li><li>Paste <code class="url">__URL__</code> and click <b>Continue</b></li><li>Click <b>Add</b>; no sign-in is needed</li></ol><a class="btn" href="https://claude.ai">Open Claude <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+<div class="card gemini"><div class="head"><span class="plate"><svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="#3186FF"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-0-_R_0_)"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-1-_R_0_)"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-2-_R_0_)"></path><defs><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-0-_R_0_" x1="7" x2="11" y1="15.5" y2="12"><stop stop-color="#08B962"></stop><stop offset="1" stop-color="#08B962" stop-opacity="0"></stop></linearGradient><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-1-_R_0_" x1="8" x2="11.5" y1="5.5" y2="11"><stop stop-color="#F94543"></stop><stop offset="1" stop-color="#F94543" stop-opacity="0"></stop></linearGradient><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-2-_R_0_" x1="3.5" x2="17.5" y1="13.5" y2="12"><stop stop-color="#FABC12"></stop><stop offset=".46" stop-color="#FABC12" stop-opacity="0"></stop></linearGradient></defs></svg></span><div><strong>Gemini</strong><span>As a custom MCP server in Developer Mode</span></div></div><ol><li>Open <b>Settings &rarr; Developer Mode</b> and click <b>Create new</b></li><li>Paste <code class="url">__URL__</code> and click <b>Next</b></li><li>Link your Google account; no key is needed</li></ol><a class="btn" href="https://gemini.google.com">Open Gemini <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+<div class="card code"><div class="head"><span class="plate"><svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z" fill="#D97757" fill-rule="nonzero"></path></svg></span><div><strong>Claude Code</strong><span>From the terminal</span></div></div><ol><li>Run <code class="url">claude mcp add --transport http finance-database __URL__</code></li><li>Ask a question; no sign-in is needed</li></ol><a class="btn" href="__WEBSITE__#remote-claude-code">Claude Code guide <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+</div>
+<p class="local">Using Codex, VS Code, Cursor or another client, or running it on your own machine with <code>uvx --from "financedatabase[mcp]" financedatabase-mcp-setup</code>? The <a href="__WEBSITE__#installation">setup guide</a> has the steps for each.</p>
+<h2>Learn more</h2>
+<div class="links">
+  <a href="__WEBSITE__"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M4 16a4 4 0 0 1 4-4h10"/></svg><span><b>Setup guide</b><small>Every client, step by step</small></span></a>
+  <a href="https://www.jeroenbouma.com/projects/financedatabase"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span><b>Documentation</b><small>The package and the database</small></span></a>
+  <a href="https://github.com/JerBouma/FinanceDatabase"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5a3 3 0 0 0-.9-2.4c3-.3 6-1.5 6-6.6a5 5 0 0 0-1.4-3.6 4.7 4.7 0 0 0-.1-3.6s-1.1-.3-3.7 1.4a12.6 12.6 0 0 0-6.6 0C5.7 1 4.6 1.3 4.6 1.3a4.7 4.7 0 0 0-.1 3.6A5 5 0 0 0 3 8.5c0 5.1 3 6.3 6 6.6a3 3 0 0 0-.9 2.4V21"/></svg><span><b>GitHub</b><small>The code and data, MIT-licensed</small></span></a>
+</div>
+</main>
+<footer class="foot">Open source under the MIT license &middot; by Jeroen Bouma<br>
+<a href="__WEBSITE__">Setup guide</a><a href="https://www.jeroenbouma.com/projects/financedatabase">Documentation</a><a href="https://www.jeroenbouma.com/privacy">Privacy</a><a href="https://github.com/JerBouma/FinanceDatabase">GitHub</a></footer>
+</body>
+</html>
