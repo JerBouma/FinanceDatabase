@@ -77,11 +77,11 @@ No API key is needed. Each asset class is downloaded once and cached locally, se
 
 # Functionality
 
-This section is an introduction to the FinanceDatabase. Search and filter the database in your browser, and copy any selection as Python code, with the Database Explorer.
+This section is an introduction to the FinanceDatabase. Search and filter the database in your browser with the Database Explorer, then use the same selection in two ways: copy it as Python code (the `financedatabase` package, explained below), or ask for it in plain English through the [MCP server](#mcp-server) from Claude, ChatGPT or any MCP client.
 
 ___
 
-<b><div align="center">Open the Database Explorer <a href="https://www.jeroenbouma.com/projects/financedatabase/explorer">here</a>.</div></b>
+<b><div align="center">Open the Database Explorer <a href="https://www.jeroenbouma.com/projects/financedatabase/explorer">here</a>, or connect the <a href="#mcp-server">MCP server</a> to your AI assistant.</div></b>
 ___
 
 A basic example of how to use the FinanceDatabase is shown below. Every code snippet in the sections that follow builds on this same `equities` instance. Initialization of each asset class is only required <u>once</u>, so save it to a variable to query the database much more quickly.
