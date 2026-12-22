@@ -412,3 +412,34 @@ def test_known_country_is_kept() -> None:
         ("FRO", "Frontline Plc", "NYQ", "Cyprus", "USD", "CY0200352116"),
     ]
     assert "FRO" in _rank(rows)
+
+
+def test_large_home_market_beats_small_main_venues_it_leads() -> None:
+    """Test that London, not the small Aquis, is the UK's home when Aquis leads its share."""
+    uk = [
+        (f"U{i}.L", f"Brit {i} plc", "LSE", "United Kingdom", "GBP", f"GB000000{i:04d}")
+        for i in range(60)
+    ]
+    uk += [
+        (f"U{i}-GB.AQ", f"Brit {i} PLC", "AQS", "United Kingdom", "GBP", None)
+        for i in range(40)
+    ]
+    uk += [
+        (f"X{i}.L", f"Other {i} Inc.", "LSE", "United States", "GBP", None)
+        for i in range(50)
+    ]
+    lazy = pl.DataFrame(
+        [*[m for m in MARKETS if m[2] not in ("LSE", "AQS")], *uk],
+        schema={
+            c: pl.String
+            for c in ["symbol", "name", "exchange", "country", "currency", "isin"]
+        },
+        orient="row",
+    ).lazy()
+    main = listings_model.get_main_venues(lazy)
+    assert "AQS" in main
+    assert listings_model.get_home_venues(lazy, main)["United Kingdom"] == "LSE"
+    ranks = listings_model.get_listing_ranks(lazy, main)
+    primary = set(ranks.filter("primary_listing").get_column("symbol"))
+    assert "U1.L" in primary
+    assert "U1-GB.AQ" not in primary
