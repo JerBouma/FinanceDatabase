@@ -160,7 +160,9 @@ def get_main_venues(lazy: pl.LazyFrame) -> list[str]:
 def get_home_venues(lazy: pl.LazyFrame, main_venues: list[str]) -> dict[str, str]:
     """
     Get the home venue of each country that leads no main venue: the venue with most of
-    its listings, if it has enough there to be a home market (Vienna for Austria).
+    its listings, if it has enough there to be a home market (Vienna for Austria). A
+    main venue only counts as led when it holds most of the country's listings, so
+    small venues (Aquis) don't hide the country's real market (London).
 
     Args:
         lazy (pl.LazyFrame): Listings with an "exchange" column and a country, ISIN or
@@ -183,14 +185,30 @@ def get_home_venues(lazy: pl.LazyFrame, main_venues: list[str]) -> dict[str, str
         .filter(pl.col("country").is_not_null())
         .collect()
     )
-    led = homes.filter(pl.col("exchange").is_in(main_venues)).filter(
-        pl.col("len") == pl.col("len").max().over("exchange")
+    main = pl.col("exchange").is_in(main_venues)
+    leads = pl.col("len") == pl.col("len").max().over("exchange")
+    led = homes.filter(main & leads)
+    # A country's biggest market that isn't a main venue still leads it when the main
+    # venues it leads are much smaller (London over Aquis and Hamburg).
+    own_market = homes.filter(
+        ~main
+        & leads
+        & (pl.col("len") == pl.col("len").max().over("country"))
+        & (pl.col("len") >= PRIOR_LISTINGS)
+        & (pl.col("share") >= HOME_SHARE)
+    )
+    largest_led = led.group_by("country").agg(pl.col("len").max().alias("_led"))
+    hidden = (
+        own_market.join(largest_led, on="country", how="left")
+        .filter(pl.col("_led").fill_null(0) < LEADING_FRACTION * pl.col("len"))
+        .drop("_led")
     )
     homeless = (
         homes.filter(~pl.col("country").is_in(led.get_column("country").implode()))
         .filter(pl.col("len") == pl.col("len").max().over("country"))
         .filter((pl.col("len") >= PRIOR_LISTINGS) & (pl.col("share") >= HOME_SHARE))
     )
+    homeless = pl.concat([homeless, hidden]).unique("country", keep="last")
     return dict(homeless.select("country", "exchange").iter_rows())
 
 
