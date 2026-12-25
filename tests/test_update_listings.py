@@ -18,13 +18,13 @@ from scripts.listings import (
 EQ_HEADER = (
     "symbol,name,summary,currency,sector,industry_group,industry,exchange,mic,market,"
     "country,state,city,zipcode,website,market_cap,isin,cusip,figi,composite_figi,"
-    "shareclass_figi,delisted\n"
+    "shareclass_figi,cik,lei,delisted\n"
 )
 ETF_HEADER = "symbol,name,currency,summary,category_group,category,family,exchange,mic,isin,delisted\n"
 
 
 def create_equity_row(symbol, name, exchange, mic, market, isin="", delisted="False"):
-    return f"{symbol},{name},,CAD,,,,{exchange},{mic},{market},,,,,,,{isin},,,,,{delisted}\n"
+    return f"{symbol},{name},,CAD,,,,{exchange},{mic},{market},,,,,,,{isin},,,,,,,{delisted}\n"
 
 
 def create_database(tmp_path: Path) -> Path:

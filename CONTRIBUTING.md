@@ -43,7 +43,7 @@ Change the asset class name to any of the file names as found [here](https://git
 
 ## Validating Identifiers
 
-Populated ISIN, CUSIP, FIGI, composite FIGI, and share-class FIGI fields in the
+Populated ISIN, CUSIP, FIGI, composite FIGI, share-class FIGI, CIK, and LEI fields in the
 source CSV files are audited by the normal test suite, so running the tests
 you'd run before any Pull Request already covers this:
 
@@ -55,7 +55,9 @@ Standardized validation is provided by the development dependency
 [`python-stdnum`](https://pypi.org/project/python-stdnum/). It validates the
 [ISO 6166](https://www.iso.org/standard/78502.html) ISIN check digit,
 [CUSIP check digit](https://www.cusip.com/pdf/news/CUSIP-ACommonLanguageForEfficientMarkets_2022.pdf),
-and [FIGI format and check digit](https://www.openfigi.com/docs/figi-check-digit.pdf).
+[FIGI format and check digit](https://www.openfigi.com/docs/figi-check-digit.pdf),
+and [ISO 17442](https://www.iso.org/standard/78829.html) LEI check digits. A CIK is
+ten digits with leading zeros, as the SEC writes it in its APIs.
 For valid US and Canadian values, it also checks that the ISIN embeds the
 accompanying CUSIP; the ISIN is treated as authoritative, since the CUSIP is
 just its middle 9 characters (e.g. Apple's ISIN `US0378331005` embeds CUSIP
@@ -98,7 +100,7 @@ There are a variety of ways you can help out, these can be:
 
 | Topic  | Description |
 | ------------- | ------------- |
-| Adding ISIN, CIK, FIGI, CUSIP, SEDOL and more | Ideally, every single ticker has multiple codes from ISIN, CIK, FIGI, CUSIP and SEDOL and also how platforms like Bloomberg, Factset, Eikon Refinitiv and OpenBB represent their tickers. |
+| Adding ISIN, CIK, LEI, FIGI, CUSIP, SEDOL and more | Ideally, every single ticker has multiple codes from ISIN, CIK, LEI, FIGI, CUSIP and SEDOL and also how platforms like Bloomberg, Factset, Eikon Refinitiv and OpenBB represent their tickers. |
 | Testing Symbols |  Understand whether symbols and companies still exist by Googling and if not, removing them from the database. Tickers could stop existing due to name changes (like Facebook to META), going bankrupt or merging with other firms. Indices, ETFs, Funds, Moneymarkets and Cryptocurrencies could be updated in a similar fashion. |
 | Updating Categories | If the value for e.g. "Sector" or "Industry" (equities) or "Category" (ETFs and Funds) is missing or seems to be incorrect, figure out what would fit for that ticker and update accordingly. |
 | Update Identical Symbols | ASML, ASML.DE and ASML.AS are all the same company but are listed on different exchanges. Do they all contain the same information? If not, feel free to update the information accordingly. Here you can use ASML (the ticker without the dot) as base. |

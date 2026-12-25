@@ -133,7 +133,7 @@ Enrichment of new rows (each step is optional; if it fails, rows are still added
 
 - A new line of a share already in the database (same ISIN) takes the company fields of its
   most complete line: name, summary, sector, industry group and industry (as one
-  combination), country, address, website, market cap tier, CUSIP and share-class FIGI.
+  combination), country, address, website, market cap tier, CUSIP, share-class FIGI, CIK and LEI.
 - OpenFIGI: FIGIs for new equities, and full names for the exchanges that publish
   abbreviations (HKEX, Euronext, Xetra, SIX) and English names for KRX rows. Equities that
   OpenFIGI types as a warrant or right are left out. A row whose security type contradicts its
@@ -177,7 +177,7 @@ applied, and the script never fails the pipeline.
   (`--only datasets|categories`).
 - `readme/`: everything between the `STATISTICS:START` and `STATISTICS:END` markers of
   `README.md` is regenerated; without the markers nothing changes.
-- `validation/`: the identifier audit (ISIN, CUSIP, FIGI check digits and consistency) and the
+- `validation/`: the identifier audit (ISIN, CUSIP, FIGI, CIK and LEI: check digits, format and consistency) and the
   categories check against `categories.json`.
 
 ## Plugins (`plugins/`)

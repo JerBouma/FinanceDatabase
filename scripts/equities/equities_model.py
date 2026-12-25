@@ -171,6 +171,8 @@ def build_new_ticker(
         "figi": np.nan,
         "composite_figi": np.nan,
         "shareclass_figi": np.nan,
+        "cik": np.nan,
+        "lei": np.nan,
         "delisted": False,
     }
 
