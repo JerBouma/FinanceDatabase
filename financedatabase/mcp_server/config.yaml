@@ -61,7 +61,7 @@ asset_classes:
     description: "List listed companies (stocks) matching filters such as country, sector, industry group, industry, exchange and market cap tier, or matching a free-text query on symbol or name. Every filter accepts one value or several comma-separated values. Use show_options('equities', '<field>') to see valid filter values. Returns categorisation (sector, industry, country, exchange, market cap tier), not prices. Example: country='Netherlands', sector='Information Technology', market_cap='Large Cap', only_primary_listing=true."
     summary: "Find stocks by country, sector, industry, exchange, market cap tier or name."
     default_columns: ["symbol", "name", "currency", "sector", "industry_group", "industry", "exchange", "country", "market_cap"]
-    columns: ["symbol", "name", "summary", "currency", "sector", "industry_group", "industry", "exchange", "mic", "market", "country", "state", "city", "zipcode", "website", "market_cap", "isin", "cusip", "figi", "composite_figi", "shareclass_figi", "delisted"]
+    columns: ["symbol", "name", "summary", "currency", "sector", "industry_group", "industry", "exchange", "mic", "market", "country", "state", "city", "zipcode", "website", "market_cap", "isin", "cusip", "figi", "composite_figi", "shareclass_figi", "cik", "lei", "delisted"]
     category_column: "sector"
     supports_delisted: true
     supports_primary_listing: true
@@ -160,7 +160,7 @@ synonyms:
     Nano Cap: ["Nanocap", "Nano-cap"]
 
 # Columns a query matches exactly, so an ISIN, CUSIP or FIGI finds its instrument.
-identifier_columns: ["isin", "cusip", "figi", "composite_figi", "shareclass_figi"]
+identifier_columns: ["isin", "cusip", "figi", "composite_figi", "shareclass_figi", "cik", "lei"]
 
 # Registered in tools_model.py; listed here for the mcpb manifest.
 utility_tools:

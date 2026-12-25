@@ -30,6 +30,8 @@ SHARE_FIELDS = (
     "market_cap",
     "cusip",
     "shareclass_figi",
+    "cik",
+    "lei",
 )
 
 

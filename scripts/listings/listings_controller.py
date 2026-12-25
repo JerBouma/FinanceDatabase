@@ -29,7 +29,15 @@ from scripts.listings.helpers import (
 from scripts.listings.sources_model import SourceResult, load_sources
 
 MAX_DELISTINGS_PER_SOURCE = 50
-IDENTIFIERS = ("isin", "cusip", "figi", "composite_figi", "shareclass_figi")
+IDENTIFIERS = (
+    "isin",
+    "cusip",
+    "figi",
+    "composite_figi",
+    "shareclass_figi",
+    "cik",
+    "lei",
+)
 NON_LATIN = re.compile(r"[^\x00-\u024f]")
 # Full-name lookups per source and run; new funds over the limit are added in a later run.
 MAX_NAME_LOOKUPS = 300

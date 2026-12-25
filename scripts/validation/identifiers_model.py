@@ -6,10 +6,16 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from stdnum import cusip, figi, isin
-from stdnum.exceptions import InvalidChecksum, ValidationError
+from stdnum import cusip, figi, isin, lei
+from stdnum.exceptions import (
+    InvalidChecksum,
+    InvalidFormat,
+    InvalidLength,
+    ValidationError,
+)
 
 FIGI_FIELDS = ("figi", "composite_figi", "shareclass_figi")
+CIK_LENGTH = 10
 
 
 @dataclass(frozen=True)
@@ -109,6 +115,40 @@ def validate_figi(value: str) -> str | None:
     )
 
 
+def _get_canonical_cik(value: str) -> str:
+    """
+    Return a CIK as the SEC writes it in its APIs: ten digits with leading zeros.
+    """
+    value = value.removesuffix(".0")
+    if not (value.isascii() and value.isdigit()) or not int(value):
+        raise InvalidFormat()
+    if len(value) > CIK_LENGTH:
+        raise InvalidLength()
+    return value.zfill(CIK_LENGTH)
+
+
+def validate_cik(value: str) -> str | None:
+    """
+    Return a CIK validation error, or ``None`` when valid.
+    """
+    return _validate_standard_number(
+        value,
+        _get_canonical_cik,
+        "expected a 10-digit CIK with leading zeros",
+    )
+
+
+def validate_lei(value: str) -> str | None:
+    """
+    Return an ISO 17442 validation error, or ``None`` when valid.
+    """
+    return _validate_standard_number(
+        value,
+        lei.validate,
+        "expected a canonical 20-character LEI with valid check digits",
+    )
+
+
 def validate_isin_cusip_consistency(isin: str, cusip: str) -> str | None:
     """
     Check whether a valid US/Canadian ISIN embeds the supplied CUSIP.
@@ -143,12 +183,16 @@ STANDARD_VALIDATORS: dict[str, Callable[[str], str]] = {
     "isin": isin.validate,
     "cusip": cusip.validate,
     **{field: figi.validate for field in FIGI_FIELDS},
+    "cik": _get_canonical_cik,
+    "lei": lei.validate,
 }
 
 FIELD_VALIDATORS: dict[str, Callable[[str], str | None]] = {
     "isin": validate_isin,
     "cusip": validate_cusip,
     **{field: validate_figi for field in FIGI_FIELDS},
+    "cik": validate_cik,
+    "lei": validate_lei,
 }
 
 

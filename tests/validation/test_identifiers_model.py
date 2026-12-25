@@ -5,10 +5,12 @@ import pytest
 from scripts.validation.identifiers_model import (
     get_cusip_from_authoritative_isin,
     repair_identifier,
+    validate_cik,
     validate_cusip,
     validate_figi,
     validate_isin,
     validate_isin_cusip_consistency,
+    validate_lei,
 )
 
 
@@ -117,3 +119,23 @@ def test_repair_identifier_requires_deterministic_evidence() -> None:
         repair_identifier("cusip", "4434205.0", {"isin": "US0044342055"}) == "004434205"
     )
     assert repair_identifier("cusip", "2824100", {"isin": "IT0005445280"}) is None
+
+
+def test_validate_cik_wants_ten_digits() -> None:
+    """Test that a CIK is ten digits with leading zeros, as in the SEC's APIs."""
+    assert validate_cik("0000320193") is None
+    for value in ("320193", "0000000000", "CIK0000320", "00000320193", " 0000320193"):
+        assert validate_cik(value) is not None
+
+
+def test_validate_lei_checks_the_check_digits() -> None:
+    """Test that a LEI needs 20 characters and valid check digits."""
+    assert validate_lei("HWUPKR0MPOU8FGXBT394") is None
+    assert validate_lei("HWUPKR0MPOU8FGXBT395") == "checksum mismatch"
+    assert validate_lei("hwupkr0mpou8fgxbt394") is not None
+
+
+def test_repair_identifier_restores_the_zeros_of_a_cik() -> None:
+    """Test that a CIK a spreadsheet turned into a number gets its zeros back."""
+    assert repair_identifier("cik", "320193", {}) == "0000320193"
+    assert repair_identifier("cik", "320193.0", {}) == "0000320193"
