@@ -36,8 +36,8 @@ MAX_TIER_CHANGE_SHARE = 0.2
 # More reused tickers than this in one run points to a broken feed.
 MAX_REUSED_TICKERS = 100
 
-# A plain ticker with the class separators of the feeds (BRK/A, ABR^D, BF.B).
-VALID_SYMBOL = r"^[A-Z0-9]+(?:[./^-][A-Z0-9]+)*$"
+# A plain ticker with the class separators of the feeds (BRK-A, ABR-PD, BF.B).
+VALID_SYMBOL = r"^[A-Z0-9]+(?:[.-][A-Z0-9]+)*$"
 
 # Share-type suffixes of feed names ('Class A Common Stock'); names are the company's.
 SHARE_TYPE = re.compile(
@@ -195,9 +195,13 @@ def load_feed(name: str) -> pd.DataFrame | None:
     if len(feed) < 100 or not {"symbol", "name"} <= set(feed.columns):
         print(f"{name}: feed skipped, it looks broken ({len(feed)} rows)")
         return None
-    # The feeds write share classes as BRK/A, the database as BRK-A.
+    # The feeds write BRK/A and ABR^D, the database BRK-A and ABR-PD.
     feed["symbol"] = (
-        feed["symbol"].astype(str).str.strip().str.replace("/", "-", regex=False)
+        feed["symbol"]
+        .astype(str)
+        .str.strip()
+        .str.replace("/", "-", regex=False)
+        .str.replace(r"\^(?=[A-Z]?$)", "-P", regex=True)
     )
     feed["name"] = feed["name"].astype(str).str.strip()
     invalid = ~feed["symbol"].str.match(VALID_SYMBOL)

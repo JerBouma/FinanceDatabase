@@ -28,6 +28,8 @@ def test_symbols_match_in_every_spelling() -> None:
     )
     assert status_model.convert_symbol("X.U") == status_model.convert_symbol("X-UN")
     assert status_model.convert_symbol("X.WS") == status_model.convert_symbol("X-WT")
+    assert status_model.convert_symbol("TY$") == status_model.convert_symbol("TY-P")
+    assert status_model.convert_symbol("BAC$K") != status_model.convert_symbol("BACK")
 
 
 def test_status_changes_follow_the_directory() -> None:
@@ -181,3 +183,12 @@ def test_new_rows_carry_the_company_name() -> None:
         ("Common Stock", "Common Stock"),
     ]:
         assert equities_model.remove_share_type(feed) == name
+
+
+def test_feed_symbols_get_the_database_notation(monkeypatch) -> None:
+    """Test that share classes and preferred shares are written as BRK-A and ABR-PD."""
+    symbols = ["BRK/A", "ABR^D", "TY^", *(f"T{number}" for number in range(100))]
+    feed = pd.DataFrame({"symbol": symbols, "name": "Company"})
+    monkeypatch.setattr(pd, "read_json", lambda *_, **__: feed.copy())
+    loaded = equities_model.load_feed("nyse")
+    assert list(loaded.index[:3]) == ["BRK-A", "ABR-PD", "TY-P"]

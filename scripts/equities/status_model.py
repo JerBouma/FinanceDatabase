@@ -27,7 +27,8 @@ GERMAN_REGIONAL = ["BER", "DUS", "MUN", "HAM", "HAN", "STU"]
 def convert_symbol(symbol: str) -> str:
     """
     One key for every spelling of a US symbol: BRK.B and BRK-B, ABR$D, ABR^D and
-    ABR-PD, X.U and X-UN, X.WS and X-WT.
+    ABR-PD, X.U and X-UN, X.WS and X-WT. The separator stays, so the preferred BAC$K
+    is not the ticker BACK.
 
     Args:
         symbol (str): The symbol in directory or database style.
@@ -35,10 +36,9 @@ def convert_symbol(symbol: str) -> str:
     Returns:
         str: The key.
     """
-    key = re.sub(r"[.\-^$](?:P(?=[A-Z]$))?", "|", symbol.upper())
+    key = re.sub(r"[.\-^$](?:P(?=[A-Z]?$))?", "|", symbol.upper())
     key = re.sub(r"\|UN$", "|U", key)
-    key = re.sub(r"\|W[ST]$", "|W", key)
-    return key.replace("|", "")
+    return re.sub(r"\|W[ST]$", "|W", key)
 
 
 def read_directory(nasdaq: bytes, other: bytes) -> dict[str, str]:
