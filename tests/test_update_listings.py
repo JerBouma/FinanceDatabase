@@ -992,7 +992,10 @@ def test_sec_objective_skips_supplements() -> None:
             self.funds = {"ABFL": [1, "S1", "C1", "ABFL"]}
 
         def get(self, url: str) -> str:
-            return pages["atom"] if "browse-edgar" in url else pages[url]
+            if "browse-edgar" in url:
+                assert "count=10&" in url  # EDGAR refuses counts below 10
+                return pages["atom"]
+            return pages[url]
 
     assert (
         FakeSec().get_objective("ABFL")

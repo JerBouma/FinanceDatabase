@@ -429,7 +429,7 @@ class SecFunds:
             series = self.funds[symbol][1]
             atom = self.get(
                 "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK="
-                f"{series}&type=497K&dateb=&owner=include&count=3&output=atom"
+                f"{series}&type=497K&dateb=&owner=include&count=10&output=atom"
             )
             for filing in re.findall(r"<filing-href>([^<]+)</filing-href>", atom)[:3]:
                 docs = re.findall(
