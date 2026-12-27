@@ -433,6 +433,36 @@ def test_apply_source_adds_dedupes_and_delists(tmp_path: Path) -> None:
     assert "HCO-P.V" not in van
 
 
+def test_delisted_row_is_relisted_with_the_same_isin(tmp_path: Path) -> None:
+    """Test that a delisted row is relisted, unless its ticker passed to another share."""
+    root = create_database(tmp_path)
+    path = root / "equities" / "TOR.csv"
+    tor = pd.read_csv(path, index_col=0, dtype=str, keep_default_na=False)
+    tor.loc[["ABC.TO", "OLD.TO"], "delisted"] = "True"
+    tor.loc["ABC.TO", "isin"] = "CA0000000001"
+    tor.loc["OLD.TO", "isin"] = "CA0000000002"
+    tor.to_csv(path)
+    db = database_model.Database(str(root))
+    result = sources_model.SourceResult(
+        listings=[
+            sources_model.Listing(
+                "equities", "TOR", "ABC.TO", "Abc", "CAD", isin="CA0000000001"
+            ),
+            sources_model.Listing(
+                "equities", "TOR", "OLD.TO", "Other", "CAD", isin="CA0000000003"
+            ),
+        ],
+        official={"TOR": {"ABC.TO", "OLD.TO"}},
+    )
+    summary = listings_controller.apply_source(
+        db, "test", result, db.get_etf_families(), use_openfigi=False
+    )
+    db.write()
+    tor = pd.read_csv(path, index_col=0, dtype=str, keep_default_na=False)
+    assert summary["relisted"] == ["ABC.TO"]
+    assert tor.loc[["ABC.TO", "OLD.TO"], "delisted"].tolist() == ["False", "True"]
+
+
 def test_too_many_delistings_are_not_applied(tmp_path: Path, monkeypatch) -> None:
     """Test that too many delistings are not applied."""
     root = create_database(tmp_path)

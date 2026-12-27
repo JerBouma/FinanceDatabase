@@ -32,6 +32,8 @@ MAX_DELISTED_SHARE = 0.03
 MINIMUM_DIRECTORY = 8000
 # An exchange is a home market when at least this share of its listings is one country.
 HOME_VENUE_SHARE = 0.5
+# A live line on an exchange with at least this share of local companies keeps its share alive.
+LOCAL_VENUE_SHARE = 0.75
 # German exchanges share one ticker per security; Xetra and Frankfurt are the reference.
 GERMAN_REFERENCE = ["GER", "FRA"]
 GERMAN_REGIONAL = ["BER", "DUS", "MUN", "HAM", "HAN", "STU"]
@@ -192,7 +194,8 @@ def get_exchange_moves(
 
 def find_stale_lines(equities: pd.DataFrame) -> list[str]:
     """
-    The live lines of a share whose listings in its home market are all delisted.
+    The live lines of a share whose listings in its home market are all delisted and
+    that no other exchange of mostly local companies still lists.
 
     Args:
         equities (pd.DataFrame): Every equities file with exchange, country, isin and
@@ -208,12 +211,15 @@ def find_stale_lines(equities: pd.DataFrame) -> list[str]:
     with_isin = equities[equities["isin"].str.len() == 12]
     home = with_isin["exchange"].map(home_country) == with_isin["country"]
     dead = with_isin["delisted"] == "True"
+    local = with_isin["exchange"].isin(
+        venues.loc[venues["proportion"] >= LOCAL_VENUE_SHARE, "exchange"]
+    )
     status = (
         pd.DataFrame(
             {
                 "isin": with_isin["isin"],
                 "dead_home": home & dead,
-                "live_home": home & ~dead,
+                "live_home": (home | local) & ~dead,
             }
         )
         .groupby("isin")[["dead_home", "live_home"]]
