@@ -120,9 +120,10 @@ Safety rules, so an automated run never adds junk or duplicates:
 - Rows are only added, never removed. A symbol is added only when no asset class has it.
 - A candidate is skipped when the same exchange file has the same symbol apart from separators
   (`HCO.P.V` vs `HCO-P.V`) and the same company name.
-- Ticker changes: when a new listing matches a live row of the same file by ISIN or name, and
-  that row's symbol is no longer on the exchange's list, the old row is marked delisted. More
-  than 50 such changes for one source is treated as a parsing problem and nothing is delisted.
+- Ticker changes: when a new listing matches a live row of the same file by ISIN, share class
+  FIGI or name, and that row's symbol is no longer on the exchange's list, the old row is
+  marked delisted. More than 50 such changes for one source is treated as a parsing problem
+  and nothing is delisted.
   The new row takes the blank fields (categories, country, address, summary) of the row it
   supersedes, or of a delisted row of the same ISIN in the same file; identifiers only when
   the ISIN is the same.

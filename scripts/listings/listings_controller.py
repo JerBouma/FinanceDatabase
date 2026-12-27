@@ -133,7 +133,7 @@ def apply_source(
             listing.industry_group = learned.get("industry_group", "")
             listing.industry = learned.get("industry", "")
 
-    # Ticker changes: a delisted symbol with the same ISIN or name is superseded.
+    # Ticker changes: an unlisted symbol of the same share or name is superseded.
     official_keys_by_file: dict[str, set[str]] = {}
     for listing in added:
         official = result.official.get(listing.file)
@@ -149,9 +149,11 @@ def apply_source(
             if key
             else set()
         )
-        if listing.isin:
-            live = frame[frame["delisted"] == "False"]
-            matches |= set(live.index[live["isin"] == listing.isin])
+        live = frame[frame["delisted"] == "False"]
+        for column in ("isin", "shareclass_figi"):
+            value = getattr(listing, column)
+            if value and column in frame.columns:
+                matches |= set(live.index[live[column] == value])
         for old in sorted(matches):
             if old not in official and get_symbol_key(old) not in official_keys:
                 delist.append((listing.kind, listing.file, old, listing.symbol))
