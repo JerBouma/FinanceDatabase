@@ -463,3 +463,22 @@ def test_namesakes_with_other_identifiers_stay_apart() -> None:
     )
     ranks = listings_model.get_listing_ranks(lazy, listings_model.get_main_venues(lazy))
     assert "GRNX" not in ranks.filter("primary_listing").get_column("symbol")
+
+
+def test_xetra_leads_germany() -> None:
+    """Test that Xetra outranks Hamburg, which stays primary for shares only there."""
+    lines = [
+        *[(f"DE{i}.HM", f"German {i} AG", "HAM", "Germany", None) for i in range(25)],
+        *[
+            (f"US{i}.DE", f"American {i} Inc.", "GER", "United States", None)
+            for i in range(60)
+        ],
+        ("LOC.HM", "Local Brewery AG", "HAM", "Germany", "DE000A0LOCL1"),
+    ]
+    lazy = _create_frame([*MARKET, *lines])
+    main = listings_model.get_main_venues(lazy)
+    assert "HAM" in main and "GER" not in main
+    ranks = listings_model.get_listing_ranks(lazy, main)
+    primary = set(ranks.filter("primary_listing").get_column("symbol"))
+    assert {"DE1.DE", "LOC.HM"} <= primary
+    assert "DE1.HM" not in primary
