@@ -24,8 +24,8 @@ Some key statistics of the database:
 
 | | Asset class | Symbols | Exchanges | Coverage |
 | :-: | :-- | --: | --: | :-- |
-| 🏢 | **Equities** | 123,281 | 87 | 11 sectors · 75 industries · 119 countries |
-| 📦 | **ETFs** | 32,534 | 63 | 637 issuers · 32 categories |
+| 🏢 | **Equities** | 123,280 | 87 | 11 sectors · 75 industries · 119 countries |
+| 📦 | **ETFs** | 32,535 | 63 | 638 issuers · 32 categories |
 | 💼 | **Funds** | 57,761 | 29 | 1,534 fund families · 70 categories |
 | 📈 | **Indices** | 82,455 | 64 | 42 categories |
 | 💱 | **Currencies** | 2,516 | – | 177 currencies |
