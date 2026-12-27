@@ -13,6 +13,19 @@ from scripts.listings.helpers import check_non_share
 US_FILES = ["NYQ", "NMS", "NGM", "NCM", "ASE"]
 # US exchange files of ETFs the directory covers (NYSE Arca and Cboe BZX too).
 US_ETF_FILES = ["NYQ", "NMS", "NGM", "NCM", "ASE", "PCX", "BTS"]
+# OTC exchange files; a company there can move up to one of the exchanges above.
+OTC_FILES = ["PNK", "OQB", "OQX", "OEM"]
+# Exchange file per code of the directory: Nasdaq market categories, then exchanges.
+DIRECTORY_FILES = {
+    "Q": "NMS",
+    "G": "NGM",
+    "S": "NCM",
+    "N": "NYQ",
+    "A": "ASE",
+    "P": "PCX",
+    "Z": "BTS",
+}
+NASDAQ_FILES = ["NMS", "NGM", "NCM"]
 # At most this share of the live US rows is delisted in one run; more means a bad feed.
 MAX_DELISTED_SHARE = 0.03
 # A directory shorter than this is incomplete.
@@ -61,6 +74,30 @@ def read_directory(nasdaq: bytes, other: bytes) -> dict[str, str]:
     return listed
 
 
+def read_exchanges(nasdaq: bytes, other: bytes) -> dict[str, str]:
+    """
+    The exchange file of the securities in the Nasdaq Trader directory, for the
+    exchanges the database has a file of.
+
+    Args:
+        nasdaq (bytes): nasdaqlisted.txt.
+        other (bytes): otherlisted.txt.
+
+    Returns:
+        dict[str, str]: Symbol key -> exchange file.
+    """
+    exchanges = {}
+    for raw, column, code in (
+        (other, "ACT Symbol", "Exchange"),
+        (nasdaq, "Symbol", "Market Category"),
+    ):
+        frame = pd.read_csv(io.BytesIO(raw), sep="|", dtype=str, keep_default_na=False)
+        for symbol, value in zip(frame[column], frame[code], strict=True):
+            if value in DIRECTORY_FILES:
+                exchanges[convert_symbol(symbol)] = DIRECTORY_FILES[value]
+    return exchanges
+
+
 def get_name_start(name: str) -> str:
     """
     The first two words of a name in lower case without punctuation or 'the'
@@ -74,6 +111,20 @@ def get_name_start(name: str) -> str:
     """
     words = re.sub(r"[^a-z0-9 ]", "", name.lower()).split()
     return " ".join([word for word in words if word != "the"][:2])
+
+
+def get_name_numbers(name: str) -> list[str]:
+    """
+    The numbers in a name ('Haymaker Acquisition Corp. III' -> ['III']), which tell
+    the companies of one sponsor apart.
+
+    Args:
+        name (str): The name.
+
+    Returns:
+        list[str]: The Roman numerals and single digits.
+    """
+    return re.findall(r"(?<=\s)(?:[IVX]+|[1-9])(?=[\s,]|$)", name)
 
 
 def get_status_changes(
@@ -104,6 +155,39 @@ def get_status_changes(
         and not (shares and check_non_share(listed[key]))
     ]
     return delist, relist
+
+
+def get_exchange_moves(
+    frame: pd.DataFrame, file: str, listed: dict[str, str], exchanges: dict[str, str]
+) -> dict[str, str]:
+    """
+    The live rows of a US exchange or OTC file that the directory lists on another
+    exchange under the same name. Moves between the Nasdaq market tiers don't count.
+
+    Args:
+        frame (pd.DataFrame): The exchange file.
+        file (str): Its name, such as "PNK".
+        listed (dict[str, str]): See read_directory.
+        exchanges (dict[str, str]): See read_exchanges.
+
+    Returns:
+        dict[str, str]: Symbol -> new exchange file.
+    """
+    moves = {}
+    for symbol, name, delisted in zip(
+        frame.index, frame["name"], frame["delisted"], strict=True
+    ):
+        key = convert_symbol(symbol)
+        target = exchanges.get(key, file)
+        same_market = target == file or {target, file} <= set(NASDAQ_FILES)
+        if (
+            not same_market
+            and delisted != "True"
+            and get_name_start(name) == get_name_start(listed.get(key, ""))
+            and get_name_numbers(name) == get_name_numbers(listed.get(key, ""))
+        ):
+            moves[symbol] = target
+    return moves
 
 
 def find_stale_lines(equities: pd.DataFrame) -> list[str]:

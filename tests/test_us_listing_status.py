@@ -79,6 +79,52 @@ def test_us_etfs_follow_the_directory(tmp_path, monkeypatch) -> None:
     assert etfs["delisted"].to_dict() == {"FAIL": "True", "SPY": "False"}
 
 
+def test_us_listings_move_to_their_new_exchange(tmp_path, monkeypatch) -> None:
+    """Test that an OTC company now on Nasdaq moves, but not another company."""
+    monkeypatch.setattr(status_model, "MINIMUM_DIRECTORY", 1)
+    monkeypatch.setattr(status_model, "MAX_DELISTED_SHARE", 1)
+    nasdaq = (
+        NASDAQ
+        + b"KULR|KULR Technology Group, Inc. - Common Stock|S|N|N|100|N|N\n"
+        + b"PHOS|First Phosphate Corp. - American Depositary Shares|G|N|N|100|N|N\n"
+        + b"HYAC|Haymaker Acquisition Corp. V - Class A|S|N|N|100|N|N\n"
+        + b"TIER|Tier Corp. - Common Stock|Q|N|N|100|N|N\n"
+    )
+    os.makedirs(tmp_path / "equities")
+    rows = {
+        "NCM": ("XNAS", {"AAA": "Aaa Inc.", "TIER": "Tier Corp."}),
+        "NMS": ("XNAS", {"AAPL": "Apple Inc."}),
+        "PNK": (
+            "OTCM",
+            {
+                "HYAC": "Haymaker Acquisition Corp. III",
+                "KULR": "KULR Technology Group, Inc.",
+                "PHOS": "Phosphate Holdings, Inc.",
+            },
+        ),
+    }
+    for file, (mic, names) in rows.items():
+        pd.DataFrame(
+            {
+                "name": names,
+                "exchange": file,
+                "mic": mic,
+                "market": f"{file} market",
+                "delisted": "False",
+            }
+        ).rename_axis("symbol").to_csv(tmp_path / "equities" / f"{file}.csv")
+    assert equities_controller.move_us_listings(str(tmp_path), nasdaq, OTHER) == 1
+    ncm = pd.read_csv(tmp_path / "equities" / "NCM.csv", index_col=0, dtype=str)
+    assert list(ncm.index) == ["AAA", "KULR", "TIER"]
+    assert ncm.loc["KULR", ["exchange", "mic", "market"]].to_list() == [
+        "NCM",
+        "XNAS",
+        "NCM market",
+    ]
+    otc = pd.read_csv(tmp_path / "equities" / "PNK.csv", index_col=0, dtype=str)
+    assert list(otc.index) == ["HYAC", "PHOS"]
+
+
 def test_lines_abroad_of_a_delisted_home_share_are_stale() -> None:
     """Test that a German line of a share delisted at home goes too."""
     equities = pd.DataFrame(
