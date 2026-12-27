@@ -443,3 +443,23 @@ def test_large_home_market_beats_small_main_venues_it_leads() -> None:
     primary = set(ranks.filter("primary_listing").get_column("symbol"))
     assert "U1.L" in primary
     assert "U1-GB.AQ" not in primary
+
+
+def test_namesakes_with_other_identifiers_stay_apart() -> None:
+    """Test that a shared first word links a line only when its identifiers allow it."""
+    lines = [
+        ("GRN", "Greene Bancorp Inc.", "NYQ", "United States", "US3943571071"),
+        ("GRNA.F", "Greene Bancorp Holding", "FRA", "United States", "US3943572061"),
+        ("GRNX", "Greene Concepts Inc.", "PNK", "United States", "US3944561055"),
+    ]
+    primary = _get_primary([*MARKET, *lines])
+    assert {"GRN", "GRNX"} <= primary
+    assert "GRNA.F" not in primary
+    # A shared LEI outweighs another issuer code.
+    lazy = _create_frame([*MARKET, *lines]).with_columns(
+        pl.when(pl.col("symbol").is_in(["GRN", "GRNX"]))
+        .then(pl.lit("5493000000000000GRN1"))
+        .alias("lei")
+    )
+    ranks = listings_model.get_listing_ranks(lazy, listings_model.get_main_venues(lazy))
+    assert "GRNX" not in ranks.filter("primary_listing").get_column("symbol")
