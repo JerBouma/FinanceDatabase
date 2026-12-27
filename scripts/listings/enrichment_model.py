@@ -306,6 +306,10 @@ SEC_END = (
 )
 
 
+# The dots of an abbreviation such as "U.S." do not end a sentence.
+SENTENCE_END = r"(?<=[.!?])(?<![A-Z]\.[A-Z]\.)\s+(?=[A-Z“\"])"
+
+
 def get_objective_window(document: str) -> str:
     """
     Plain text following the 'Investment Objective' heading (up to 3,000 characters).
@@ -328,7 +332,7 @@ def extract_objective(document: str, window: str | None = None) -> str:
     if not end:
         return ""
     section = window[: end.start()].strip()
-    sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z“\"])", section)
+    sentences = re.split(SENTENCE_END, section)
     keep = [x for x in sentences if not re.search(r"website|www\.", x, re.I)]
     return clean_objective(" ".join(keep))
 
@@ -358,7 +362,7 @@ def clean_objective(text: str) -> str:
     text = re.sub(r"\s+([,.;:)])", r"\1", text).strip()
     last = max(text.rfind(c) for c in ".!?")
     text = text[: last + 1] if last >= 0 else ""
-    sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z“\"])", text)
+    sentences = re.split(SENTENCE_END, text)
     dated_terms = (
         r"\b(?:19|20)\d\d\b.*\b(?:cap|caps|upside|outcome period|buffer|floor|period)\b"
     )
