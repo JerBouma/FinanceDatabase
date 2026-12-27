@@ -24,6 +24,8 @@ MAXIMUM_TRAILING_WORDS = 2
 # Maximum names of a home sharing a first word for it to link a lone listing.
 DISTINCTIVE_WORD_NAMES = 5
 NON_WORD = r"[^a-z0-9]+"
+# Leading ISIN characters that name the issuer: the country and its issuer code.
+ISSUER_CODE_LENGTH = 8
 # Letters that Unicode does not split into a letter and an accent.
 LETTERS_WITHOUT_ACCENT = {"ø": "o", "æ": "ae", "œ": "oe", "ß": "ss", "ł": "l", "đ": "d"}
 # The class or series suffix of a symbol: BAC-PB, FHN^E, POW-PC.TO, TSI-R.BK.
@@ -241,12 +243,49 @@ def get_prefixes(keys: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def get_other_issuers(frame: pl.DataFrame, pairs: pl.DataFrame) -> pl.DataFrame:
+    """
+    Get the pairs of names whose identifiers show that they are different companies: a
+    CIK, an LEI or an issuer code of the same country that both have, but never share.
+
+    Args:
+        frame (pl.DataFrame): The columns "_name", "_home", "_cik", "_lei", "_isin".
+        pairs (pl.DataFrame): The columns "_name", "_home" and "_target", another name.
+
+    Returns:
+        pl.DataFrame: The pairs of different companies.
+    """
+    code = pl.col("_isin").str.slice(0, ISSUER_CODE_LENGTH)
+    issuers = pl.concat(
+        [
+            frame.select("_name", "_home", kind.alias("_kind"), value.alias("_issuer"))
+            for kind, value in (
+                (pl.lit("cik"), pl.col("_cik")),
+                (pl.lit("lei"), pl.col("_lei")),
+                (code.str.slice(0, 2), code),
+            )
+        ]
+    )
+    issuers = issuers.drop_nulls("_issuer").unique()
+    compared = (
+        pairs.join(issuers, on=["_name", "_home"])
+        .join(
+            issuers.rename({"_name": "_target", "_issuer": "_other"}),
+            on=["_target", "_home", "_kind"],
+        )
+        .group_by("_name", "_home", "_target")
+        .agg((pl.col("_issuer") == pl.col("_other")).any().alias("_shared"))
+    )
+    return compared.filter(~pl.col("_shared")).drop("_shared")
+
+
 def link_names(frame: pl.DataFrame) -> pl.Series:
     """
     Get the name that links the listings of one instrument.
 
     Args:
-        frame (pl.DataFrame): The columns "_name", "_home", "_at_home", "main_venue".
+        frame (pl.DataFrame): The columns "_name", "_home", "_at_home", "main_venue",
+            "_cik", "_lei" and "_isin".
 
     Returns:
         pl.Series: The linking name of every row.
@@ -266,8 +305,16 @@ def link_names(frame: pl.DataFrame) -> pl.Series:
             nulls_equal=True,
         )
         .filter(pl.col("_prefix") != pl.col("_name"))
+        .rename({"_prefix": "_target"})
+    )
+    by_prefix = (
+        by_prefix.join(
+            get_other_issuers(frame, by_prefix.select("_name", "_home", "_target")),
+            on=["_name", "_home", "_target"],
+            how="anti",
+        )
         .group_by("_name", "_home")
-        .agg(pl.col("_prefix").sort_by("_size").first().alias("_by_prefix"))
+        .agg(pl.col("_target").sort_by("_size").first().alias("_by_prefix"))
     )
     first = pl.col("_name").str.extract(r"^(\S+)")
     by_word = (
@@ -278,11 +325,14 @@ def link_names(frame: pl.DataFrame) -> pl.Series:
             targets.with_columns(first.alias("_first"))
             .sort("len", "_name", descending=[True, False])
             .unique(["_first", "_home"], keep="first", maintain_order=True)
-            .select("_first", "_home", pl.col("_name").alias("_by_word")),
+            .select("_first", "_home", pl.col("_name").alias("_target")),
             on=["_first", "_home"],
         )
-        .select("_name", "_home", "_by_word")
+        .select("_name", "_home", "_target")
     )
+    by_word = by_word.join(
+        get_other_issuers(frame, by_word), on=["_name", "_home", "_target"], how="anti"
+    ).rename({"_target": "_by_word"})
     homeless = (
         get_prefixes(keys.filter(pl.col("_home").is_null()))
         .join(targets.select(pl.col("_name").alias("_prefix")).unique(), on="_prefix")
@@ -346,6 +396,12 @@ def get_listing_ranks(lazy: pl.LazyFrame, main_venues: list[str]) -> pl.DataFram
         name.alias("_full_name"),
         pl.when(isin.str.len_chars() == 12).then(isin).alias("_isin"),
         delisted.alias("_delisted"),
+        *(
+            (
+                pl.col(column) if column in columns else pl.lit(None, dtype=pl.String)
+            ).alias(f"_{column}")
+            for column in ("cik", "lei")
+        ),
     ).collect()
 
     trailing_words = get_trailing_words(frame.get_column("_full_name"))
