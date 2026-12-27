@@ -103,6 +103,21 @@ class Database:
             self.cache[(kind + "names", file)] = names
         return self.cache[(kind + "names", file)]
 
+    def relist(self, kind: str, file: str, symbol: str, isin: str) -> bool:
+        """
+        Relist a delisted row its exchange lists with the same ISIN; returns whether it did.
+        """
+        if not isin or symbol not in self.symbols:
+            return False
+        frame = self.get_frame(kind, file)
+        if symbol not in frame.index or frame.at[symbol, "delisted"] != "True":
+            return False
+        if frame.at[symbol, "isin"] != isin:
+            return False
+        frame.at[symbol, "delisted"] = "False"
+        frame.attrs["changed"] = True
+        return True
+
     def get_defaults(self, kind: str, file: str) -> dict[str, str]:
         """
         mic / market of an exchange file, from its existing rows.

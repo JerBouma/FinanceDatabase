@@ -54,11 +54,14 @@ def apply_source(
     max_name_lookups: int | None = MAX_NAME_LOOKUPS,
 ) -> dict:
     """
-    Add a source's new listings and delist superseded tickers. Returns a summary.
+    Add a source's new listings, delist superseded tickers and relist the shares and
+    funds it lists again. Returns a summary.
     """
-    added, skipped_format, delist = [], [], []
+    added, skipped_format, delist, relist = [], [], [], []
     seen = set()
     for listing in result.listings:
+        if db.relist(listing.kind, listing.file, listing.symbol, listing.isin):
+            relist.append(listing.symbol)
         if listing.symbol in db.symbols or listing.symbol in seen:
             continue
         if DATED_NAME.search(listing.name):
@@ -258,6 +261,7 @@ def apply_source(
         "added": added,
         "skipped_format": skipped_format,
         "delisted": delist,
+        "relisted": relist,
         "rejected": rejected,
     }
 
@@ -307,6 +311,7 @@ def run(
         print(
             f"{name}: {len(summary['added'])} added {counts.to_dict()}, "
             f"{len(summary['delisted'])} superseded tickers delisted, "
+            f"{len(summary['relisted'])} relisted, "
             f"{len(summary['skipped_format'])} skipped as symbol-format duplicates, "
             f"{len(summary['rejected'])} re-filed by security type"
         )

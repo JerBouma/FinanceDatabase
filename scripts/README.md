@@ -72,7 +72,8 @@ ETFs (NYSE Arca and Cboe BZX too), current with the Nasdaq Trader symbol directo
 asset class when more than 3% of it would be, which points to a bad download), and a
 delisted row it lists again under the same name is relisted. Lines abroad of a share whose
 home listings are all delisted are delisted too, except lines on these three exchanges,
-which follow the directory.
+which follow the directory, and shares still listed on another exchange of mostly local
+companies (Ferrovial left Amsterdam but not Madrid).
 
 `remove_non_shares.py` then removes any equities row that is not a company share (a name with
 a maturity or expiry date, a strike, a warrant (also French BSA, 'bons de souscription
@@ -127,6 +128,8 @@ Safety rules, so an automated run never adds junk or duplicates:
   The new row takes the blank fields (categories, country, address, summary) of the row it
   supersedes, or of a delisted row of the same ISIN in the same file; identifiers only when
   the ISIN is the same.
+- A delisted row is relisted when its exchange lists the same symbol with the same ISIN. The
+  ISIN has to match because a ticker can pass to another company.
 - Values a source does not provide are left blank, never guessed.
 - A name only in another script than Latin is never added.
 

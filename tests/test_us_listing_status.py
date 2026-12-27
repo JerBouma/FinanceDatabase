@@ -192,3 +192,21 @@ def test_feed_symbols_get_the_database_notation(monkeypatch) -> None:
     monkeypatch.setattr(pd, "read_json", lambda *_, **__: feed.copy())
     loaded = equities_model.load_feed("nyse")
     assert list(loaded.index[:3]) == ["BRK-A", "ABR-PD", "TY-P"]
+
+
+def test_share_that_left_home_but_trades_on_another_local_exchange_stays() -> None:
+    """Test that lines stay while an exchange of mostly local companies lists the share."""
+    equities = pd.DataFrame(
+        {
+            "exchange": ["AMS", "MCE", "GER"] + ["AMS"] * 4 + ["MCE"] * 4 + ["GER"] * 4,
+            "country": ["Netherlands"] * 7
+            + ["Spain"] * 4
+            + ["Germany", "United States"] * 2,
+            "isin": ["NL0000000001"] * 3 + [""] * 12,
+            "delisted": ["True"] + ["False"] * 14,
+        },
+        index=["FER.AS", "FER.MC", "8ZQ.DE"] + [f"X{i}" for i in range(12)],
+    )
+    assert status_model.find_stale_lines(equities) == []
+    equities.loc["FER.MC", "delisted"] = "True"
+    assert status_model.find_stale_lines(equities) == ["8ZQ.DE"]
