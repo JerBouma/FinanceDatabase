@@ -24,6 +24,8 @@ MAXIMUM_TRAILING_WORDS = 2
 # Maximum names of a home sharing a first word for it to link a lone listing.
 DISTINCTIVE_WORD_NAMES = 5
 NON_WORD = r"[^a-z0-9]+"
+# Home venues the data cannot tell: Xetra lists more American than German companies.
+HOME_VENUES = {"Germany": "GER"}
 # Leading ISIN characters that name the issuer: the country and its issuer code.
 ISSUER_CODE_LENGTH = 8
 # Letters that Unicode does not split into a letter and an accent.
@@ -164,7 +166,8 @@ def get_home_venues(lazy: pl.LazyFrame, main_venues: list[str]) -> dict[str, str
     Get the home venue of each country that leads no main venue: the venue with most of
     its listings, if it has enough there to be a home market (Vienna for Austria). A
     main venue only counts as led when it holds most of the country's listings, so
-    small venues (Aquis) don't hide the country's real market (London).
+    small venues (Aquis) don't hide the country's real market (London). HOME_VENUES go
+    first, where the data has enough of the country's listings on them.
 
     Args:
         lazy (pl.LazyFrame): Listings with an "exchange" column and a country, ISIN or
@@ -211,6 +214,16 @@ def get_home_venues(lazy: pl.LazyFrame, main_venues: list[str]) -> dict[str, str
         .filter((pl.col("len") >= PRIOR_LISTINGS) & (pl.col("share") >= HOME_SHARE))
     )
     homeless = pl.concat([homeless, hidden]).unique("country", keep="last")
+    known = homes.filter(
+        (
+            pl.col("exchange")
+            == pl.col("country").replace_strict(HOME_VENUES, default=None)
+        )
+        & (pl.col("len") >= PRIOR_LISTINGS)
+    )
+    homeless = pl.concat([homeless, known]).unique(
+        "country", keep="last", maintain_order=True
+    )
     return dict(homeless.select("country", "exchange").iter_rows())
 
 
@@ -375,6 +388,9 @@ def get_listing_ranks(lazy: pl.LazyFrame, main_venues: list[str]) -> pl.DataFram
     columns = lazy.collect_schema().names()
     symbol = columns[0]
     home_venues = get_home_venues(lazy, main_venues)
+    named_homes = [
+        home for home, venue in HOME_VENUES.items() if home_venues.get(home) == venue
+    ]
     name = pl.col("name") if "name" in columns else pl.lit(None, dtype=pl.String)
     isin = pl.col("isin") if "isin" in columns else pl.lit(None, dtype=pl.String)
     country = (
@@ -523,12 +539,16 @@ def get_listing_ranks(lazy: pl.LazyFrame, main_venues: list[str]) -> pl.DataFram
         )
         .with_columns(
             # On its home's own venue (led by its home, or its home venue) a home line
-            # outranks one on a venue another country leads (Vienna over Prague).
+            # outranks one on a venue another country leads (Vienna over Prague). Where
+            # HOME_VENUES names the venue, only that one counts (Xetra over Hamburg).
             pl.when(
                 pl.col("main_venue")
                 & pl.col("_home_line")
                 & (
-                    (pl.col("_venue_country") == pl.col("_home")).fill_null(False)
+                    (
+                        (pl.col("_venue_country") == pl.col("_home"))
+                        & ~pl.col("_home").is_in(named_homes)
+                    ).fill_null(False)
                     | (
                         pl.col("_exchange")
                         == pl.col("_home").replace_strict(home_venues, default=None)
