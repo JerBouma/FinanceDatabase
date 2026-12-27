@@ -79,3 +79,15 @@ def test_get_sorted_options() -> None:
         "Alpha Bank",
         "Beta Energy",
     ]
+
+
+@pytest.mark.parametrize(
+    "query, expected",
+    [(r"\.L$", ["AAA.L"]), (["AAA", "BBB"], ["AAA", "BBB"])],
+)
+def test_search_symbol_column(query, expected) -> None:
+    """The symbol column accepts a regex or a list of exact tickers like index."""
+    result = query_model.search_rows(
+        FRAME, {"symbol": query}, FRAME.collect_schema().names()
+    )
+    assert result.collect().get_column("symbol").to_list() == expected

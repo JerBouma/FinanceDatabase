@@ -179,7 +179,7 @@ def search_rows(
         if key == "only_primary_listing":
             if value is True:
                 lazy = filter_primary_listings(lazy, symbol_column, primary_symbols)
-        elif key == "index":
+        elif key in ("index", symbol_column):
             if check_list_like(value):
                 lazy = lazy.filter(pl.col(symbol_column).is_in(list(value)))
             else:
