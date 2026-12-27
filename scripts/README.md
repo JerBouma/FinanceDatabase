@@ -72,7 +72,8 @@ ETFs (NYSE Arca and Cboe BZX too), current with the Nasdaq Trader symbol directo
 asset class when more than 3% of it would be, which points to a bad download), and a
 delisted row it lists again under the same name is relisted. Lines abroad of a share whose
 home listings are all delisted are delisted too, except lines on these three exchanges,
-which follow the directory.
+which follow the directory, and shares still listed on another exchange of mostly local
+companies (Ferrovial left Amsterdam but not Madrid).
 
 A row that the directory lists on another exchange under the same name (its number
 included, as in the Roman numeral of a SPAC), such as an OTC company now on Nasdaq, moves to the file of that exchange (none when more than 3% would move). Nasdaq's
@@ -132,6 +133,8 @@ Safety rules, so an automated run never adds junk or duplicates:
   The new row takes the blank fields (categories, country, address, summary) of the row it
   supersedes, or of a delisted row of the same ISIN in the same file; identifiers only when
   the ISIN is the same.
+- A delisted row is relisted when its exchange lists the same symbol with the same ISIN. The
+  ISIN has to match because a ticker can pass to another company.
 - Values a source does not provide are left blank, never guessed.
 - A name only in another script than Latin is never added.
 
