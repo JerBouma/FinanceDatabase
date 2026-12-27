@@ -54,6 +54,7 @@ def test_update_cryptos_adds_top_coins_and_drops_dead_ones() -> None:
     assert frame.loc["SUI-USD", "name"] == "Sui USD"
     assert frame.loc["SUI-USD", "website"] == "https://sui.org"
     assert frame.loc["BTC-USD", "website"] == "https://bitcoin.org"
+    assert frame.loc["ETH-USD", "website"] == ""  # another coin with this ticker
     assert not frame.index.str.startswith("DEAD").any()
     assert not frame.index.str.startswith(("TSLAX", "NVDAON")).any()
 

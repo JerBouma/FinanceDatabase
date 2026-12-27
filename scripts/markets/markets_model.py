@@ -99,12 +99,14 @@ def update_cryptos(
         added.append(ticker)
 
     # Coins added before without a homepage get one, within the same lookup budget.
-    ids = dict(zip(coins.symbol, coins.id))
+    # The name has to match as well, since coins share tickers.
+    ids = dict(zip(zip(coins.symbol, coins.name.str.lower()), coins.id))
     frame = frame.copy()
     for ticker in sorted(set(frame.cryptocurrency[frame.website == ""])):
-        if ticker in ids and lookups < MAX_WEBSITE_LOOKUPS:
+        coin_id = ids.get((ticker, names[ticker].lower()))
+        if coin_id and lookups < MAX_WEBSITE_LOOKUPS:
             lookups += 1
-            site = website(ids[ticker])
+            site = website(coin_id)
             if site:
                 frame.loc[frame.cryptocurrency == ticker, "website"] = site
 
