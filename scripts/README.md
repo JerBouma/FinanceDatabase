@@ -74,6 +74,10 @@ delisted row it lists again under the same name is relisted. Lines abroad of a s
 home listings are all delisted are delisted too, except lines on these three exchanges,
 which follow the directory.
 
+A row that the directory lists on another exchange under the same name (its number
+included, as in the Roman numeral of a SPAC), such as an OTC company now on Nasdaq, moves to the file of that exchange (none when more than 3% would move). Nasdaq's
+own market tiers are not told apart here.
+
 `remove_non_shares.py` then removes any equities row that is not a company share (a name with
 a maturity or expiry date, a strike, a warrant (also French BSA, 'bons de souscription
 d'actions'), subscription rights ('… DS'), a coupon without share wording, a German bond

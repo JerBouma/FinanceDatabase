@@ -187,6 +187,68 @@ def update_us_listing_status(
     return delisted, relisted
 
 
+def move_us_listings(
+    database: str = "database", nasdaq: bytes | None = None, other: bytes | None = None
+) -> int:
+    """
+    Move the US equities and ETFs that changed exchange, such as an OTC company now on
+    Nasdaq, to the file of their new exchange; none when implausibly many.
+
+    Args:
+        database (str): The database folder.
+        nasdaq (bytes | None): nasdaqlisted.txt, downloaded when not given.
+        other (bytes | None): otherlisted.txt, downloaded when not given.
+
+    Returns:
+        int: The number of moved rows.
+    """
+    nasdaq = nasdaq or fetch_nasdaq_trader("nasdaqlisted")
+    other = other or fetch_nasdaq_trader("otherlisted")
+    listed = status_model.read_directory(nasdaq, other)
+    exchanges = status_model.read_exchanges(nasdaq, other)
+    if len(listed) < status_model.MINIMUM_DIRECTORY:
+        raise ValueError(f"Nasdaq Trader directory too short ({len(listed)})")
+    moved = 0
+    for folder, files in (
+        ("equities", status_model.US_FILES + status_model.OTC_FILES),
+        ("etfs", status_model.US_ETF_FILES),
+    ):
+        frames = {
+            file: pd.read_csv(path, index_col=0, dtype=str, keep_default_na=False)
+            for file in files
+            if os.path.exists(path := os.path.join(database, folder, f"{file}.csv"))
+        }
+        moves = {
+            (symbol, file): target
+            for file, frame in frames.items()
+            for symbol, target in status_model.get_exchange_moves(
+                frame, file, listed, exchanges
+            ).items()
+            if target in frames and symbol not in frames[target].index
+        }
+        live = sum((frame["delisted"] != "True").sum() for frame in frames.values())
+        if len(moves) > status_model.MAX_DELISTED_SHARE * live:
+            print(f"  ! {len(moves)} US {folder} moves looks implausible; moving none")
+            continue
+        places = {
+            file: frame[frame.columns.intersection(["exchange", "mic", "market"])]
+            .mode()
+            .iloc[0]
+            for file, frame in frames.items()
+        }
+        for (symbol, file), target in moves.items():
+            row = frames[file].loc[[symbol]].copy()
+            row[places[target].index] = places[target].to_list()
+            frames[file] = frames[file].drop(symbol)
+            frames[target] = pd.concat([frames[target], row])
+        for file in {file for _, file in moves} | set(moves.values()):
+            write_csv(
+                frames[file].sort_index(), os.path.join(database, folder, f"{file}.csv")
+            )
+        moved += len(moves)
+    return moved
+
+
 def delist_stale_lines(database: str = "database") -> int:
     """
     Delist the lines abroad of shares whose home listings are all delisted, and the
@@ -230,6 +292,10 @@ def run_us_equities_update() -> None:
         update_us_equities(database)
     except Exception as error:  # noqa: BLE001
         print(f"US equities update stopped: {type(error).__name__}: {error}")
+    try:
+        print(f"{move_us_listings(database)} US equities and ETFs moved exchange")
+    except Exception as error:  # noqa: BLE001
+        print(f"US exchange moves stopped: {type(error).__name__}: {error}")
     try:
         delisted, relisted = update_us_listing_status(database)
         print(f"{delisted} US equities and ETFs delisted, {relisted} relisted")
