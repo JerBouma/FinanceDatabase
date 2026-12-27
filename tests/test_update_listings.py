@@ -1023,12 +1023,23 @@ def test_sec_objective_skips_supplements() -> None:
             self.funds = {"ABFL": [1, "S1", "C1", "ABFL"]}
 
         def get(self, url: str) -> str:
-            return pages["atom"] if "browse-edgar" in url else pages[url]
+            if "browse-edgar" in url:
+                assert "count=10&" in url  # EDGAR refuses counts below 10
+                return pages["atom"]
+            return pages[url]
 
     assert (
         FakeSec().get_objective("ABFL")
         == "The Fund seeks long-term capital appreciation."
     )
+
+
+def test_objective_does_not_end_at_an_abbreviation() -> None:
+    """Test that a dated sentence naming a U.S. fund is dropped whole, not cut."""
+    dated = "The FT Vest U.S. Equity Buffer ETF seeks returns up to a cap until May 15, 2027."
+    assert enrichment_model.clean_objective(dated) == ""
+    kept = "The FT Vest U.S. Equity Income ETF seeks current income."
+    assert enrichment_model.clean_objective(f"{kept} {dated}") == kept
 
 
 def test_dated_instruments_are_not_added(tmp_path: Path) -> None:
