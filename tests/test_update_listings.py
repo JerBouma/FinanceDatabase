@@ -835,6 +835,37 @@ def test_blocked_or_broken_source_is_skipped_and_others_continue(
     )  # the crashed source was rolled back
 
 
+def test_renamed_share_supersedes_its_old_ticker(tmp_path: Path) -> None:
+    """Test that a share class FIGI links a renamed company without an ISIN."""
+    root = create_database(tmp_path)
+    path = root / "equities" / "TOR.csv"
+    tor = pd.read_csv(path, index_col=0, dtype=str, keep_default_na=False)
+    tor["shareclass_figi"] = ["BBG001S00001", "BBG001S00002"]
+    tor.loc["OLD.TO", "website"] = "https://renamed.example"
+    tor.to_csv(path)
+    db = database_model.Database(str(root))
+    listing = sources_model.Listing(
+        "equities",
+        "TOR",
+        "FRESH.TO",
+        "Fresh Start Inc.",
+        "CAD",
+        shareclass_figi="BBG001S00002",
+    )
+    summary = listings_controller.apply_source(
+        db,
+        "tsx",
+        sources_model.SourceResult(
+            listings=[listing], official={"TOR": {"FRESH.TO", "ABC.TO"}}
+        ),
+        family=lambda _: "",
+        use_openfigi=False,
+    )
+    assert summary["delisted"] == [("equities", "TOR", "OLD.TO", "FRESH.TO")]
+    row = db.added[db.get_path("equities", "TOR")][0]
+    assert row["website"] == "https://renamed.example"
+
+
 def test_main_never_raises(tmp_path: Path, monkeypatch, capsys) -> None:
     """Test that main reports a failure instead of raising."""
     monkeypatch.setattr(sys, "argv", ["update_listings", "--database", str(tmp_path)])
