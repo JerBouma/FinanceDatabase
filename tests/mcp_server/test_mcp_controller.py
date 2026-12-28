@@ -279,6 +279,28 @@ def test_setup_cli_for_global_client(tmp_path, monkeypatch, server):
     assert "env" not in config["mcpServers"]["finance-database"]
 
 
+def test_setup_cli_for_rovo(tmp_path, monkeypatch, server):
+    """Rovo uses a personal stdio entry and leaves unrelated servers intact."""
+    monkeypatch.setattr(pathlib.Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(sys, "argv", ["financedatabase-mcp-setup", "--client", "rovo"])
+    path = tmp_path / ".rovo" / "mcp.json"
+    path.parent.mkdir()
+    original = {"mcpServers": {"other": {"command": "other", "transport": "stdio"}}}
+    path.write_text(json.dumps(original))
+
+    server.run_setup()
+    assert json.loads(path.read_text())["mcpServers"]["finance-database"] == {
+        "command": "uvx",
+        "args": ["--from", "financedatabase[mcp]", "financedatabase-mcp"],
+        "transport": "stdio",
+    }
+    assert setup_model.write_client_config("rovo", tmp_path) is False
+    assert setup_model.MENU_TO_CLIENT["9"] == "rovo"
+    assert setup_model.REMOVE_OPTION == "8"
+    assert setup_model.remove_client_config("rovo", tmp_path) is True
+    assert json.loads(path.read_text()) == original
+
+
 def test_resolve_values_keeps_commas_of_known_values():
     """Test the greedy split that keeps 'Oil, Gas & Fuels' intact."""
     options = {"oil, gas & fuels", "banks", "ab fixed-income shares, inc."}

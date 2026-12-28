@@ -158,6 +158,11 @@ def get_windsurf_config_path() -> pathlib.Path:
     return pathlib.Path.home() / ".codeium" / "windsurf" / "mcp_config.json"
 
 
+def get_rovo_config_path() -> pathlib.Path:
+    """Return the default personal MCP configuration path for Rovo CLI."""
+    return pathlib.Path.home() / ".rovo" / "mcp.json"
+
+
 def get_server_entry() -> dict:
     """
     Return the portable MCP server config block that starts the server via uvx.
@@ -196,6 +201,7 @@ CLIENTS: dict[str, tuple[Callable[[pathlib.Path], pathlib.Path], str, str]] = {
         "mcpServers",
         "Windsurf (older versions)",
     ),
+    "rovo": (lambda _: get_rovo_config_path(), "mcpServers", "Rovo CLI"),
 }
 
 CLIENT_MENU = {
@@ -206,6 +212,7 @@ CLIENT_MENU = {
     "5": CLIENTS["gemini"],
     "6": CLIENTS["devin"],
     "7": CLIENTS["windsurf"],
+    "9": CLIENTS["rovo"],
 }
 REMOVE_OPTION = "8"
 MENU_TO_CLIENT = dict(zip(CLIENT_MENU, CLIENTS))
@@ -245,6 +252,8 @@ def write_client_config(
     path_fn, outer_key, display = CLIENTS[client]
     config_path = path_fn(target_dir)
     entry = get_server_entry()
+    if client == "rovo":
+        entry["transport"] = "stdio"
 
     if client in ("vscode", "cursor"):
         config_path.parent.mkdir(parents=True, exist_ok=True)
