@@ -52,6 +52,18 @@ def test_match_pattern_falls_back_to_python_regex() -> None:
     assert FRAME.filter(expression).collect().height == 2
 
 
+@pytest.mark.parametrize(
+    "query, expected",
+    [(r"^AAA\.", ["AAA.L"]), (["AAA", "BBB"], ["AAA", "BBB"]), ([], [])],
+)
+def test_search_rows_by_symbol(query, expected) -> None:
+    """The documented symbol filter accepts the same queries as index."""
+    result = query_model.search_rows(
+        FRAME, {"symbol": query}, FRAME.collect_schema().names()
+    )
+    assert result.collect().get_column("symbol").to_list() == expected
+
+
 def test_search_rows_ignores_unknown_columns(caplog) -> None:
     """Test that an unknown search column is logged and ignored."""
     logger = logging.getLogger("financedatabase")
