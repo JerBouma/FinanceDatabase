@@ -183,7 +183,9 @@ applied, and the script never fails the pipeline.
 
 - `compression/`: each asset class gets a bz2 CSV and a gzip categories CSV in the layout every
   earlier package version reads, plus Parquet files with the final types
-  (`--only datasets|categories`).
+  (`--only datasets|categories`). `equities_listings.bz2` and `etfs_listings.bz2` hold, per
+  symbol, whether it is the primary listing (`primary_listing`) and on how many exchanges it is
+  listed (`listings`), as `listings_model.py` of the package calculates it.
 - `readme/`: everything between the `STATISTICS:START` and `STATISTICS:END` markers of
   `README.md` is regenerated; without the markers nothing changes.
 - `validation/`: the identifier audit (ISIN, CUSIP, FIGI, CIK and LEI: check digits, format and consistency) and the

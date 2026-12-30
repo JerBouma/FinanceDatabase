@@ -5,8 +5,11 @@ __docformat__ = "google"
 import bz2
 import glob
 import gzip
+import importlib.util
 import io
 import os
+from pathlib import Path
+from types import ModuleType
 
 import polars as pl
 
@@ -19,6 +22,8 @@ ASSET_CLASSES = [
     "indices",
     "moneymarkets",
 ]
+# Asset classes with primary listings that are still maintained.
+LISTING_CLASSES = ["equities", "etfs"]
 CATEGORY_EXCLUDED = {
     "cryptos": ["name", "summary"],
     "currencies": ["name"],
@@ -141,6 +146,51 @@ def write_typed_parquet(frame: pl.DataFrame, target: str) -> None:
         statistics=True,
         row_group_size=max(frame.height, 1),
     )
+
+
+def load_listings_model() -> ModuleType:
+    """
+    Load the package's listings model on its own: it only needs Polars, while importing
+    the package also needs pandas, which the compression workflow doesn't install.
+
+    Returns:
+        ModuleType: The listings model.
+    """
+    path = Path(__file__).resolve().parents[2] / "financedatabase" / "listings_model.py"
+    spec = importlib.util.spec_from_file_location("listings_model", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def get_listings(database: str, asset_class: str) -> pl.DataFrame:
+    """
+    Get which listings are primary and on how many exchanges each is listed, as the
+    package calculates it.
+
+    Args:
+        database (str): The database directory.
+        asset_class (str): The asset class.
+
+    Returns:
+        pl.DataFrame: The columns "symbol", "primary_listing" (the text True or False)
+            and "listings", one row per symbol.
+    """
+    listings_model = load_listings_model()
+    lazy = get_typed_frame(scan_asset_class(database, asset_class).collect()).lazy()
+    venues = set(listings_model.get_main_venues(lazy))
+    if "country" not in lazy.collect_schema():
+        equities = scan_asset_class(database, "equities").select("exchange", "country")
+        venues.update(listings_model.get_main_venues(equities))
+    ranks = listings_model.get_listing_ranks(lazy, sorted(venues))
+    return ranks.select(
+        pl.col(ranks.columns[0]).alias("symbol"),
+        pl.when("primary_listing")
+        .then(pl.lit("True"))
+        .otherwise(pl.lit("False"))
+        .alias("primary_listing"),
+        "listings",
+    ).sort("symbol")
 
 
 def get_categories(lazy: pl.LazyFrame, asset_class: str) -> pl.DataFrame:
