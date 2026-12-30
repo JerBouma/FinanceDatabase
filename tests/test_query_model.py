@@ -66,6 +66,24 @@ def test_search_rows_ignores_unknown_columns(caplog) -> None:
     assert "unknown is not a valid column" in caplog.text
 
 
+@pytest.mark.parametrize(
+    ("query", "case_sensitive", "expected"),
+    [
+        (["Bank", "Energy"], True, ["AAA", "AAA.L", "BBB"]),
+        (["bank", "Energy"], True, ["BBB"]),
+        (["bank", "Energy"], False, ["AAA", "AAA.L", "BBB"]),
+        (["Beta Energy"], True, ["BBB"]),
+        (["B.nk"], True, []),
+    ],
+)
+def test_search_list_finds_text_within_values(query, case_sensitive, expected) -> None:
+    """Test that a list matches a part of the value, with and without case."""
+    result = query_model.search_rows(
+        FRAME, {"name": query}, FRAME.collect_schema().names(), case_sensitive
+    )
+    assert result.collect().get_column("symbol").to_list() == expected
+
+
 def test_get_sorted_options() -> None:
     """Test that options are sorted, unique and without missing values."""
     unique = query_model.get_unique_values(FRAME, ["sector", "name"])
