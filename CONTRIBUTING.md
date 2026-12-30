@@ -110,7 +110,7 @@ These are just a few examples but feel free to proceed how you'd like! **Any hel
 
 ## Category Definitions
 
-For Equities, these are the categories. Other asset classes follow a similar lay-out, see [examples](https://github.com/JerBouma/FinanceDatabase/blob/main/examples.ipynb).
+These categories apply to Equities. Other asset classes follow a similar layout. See the [Getting Started notebook](examples/FInance%20Database%20-%201.%20Getting%20Started.ipynb) for examples.
 
 - **symbol**: set the symbol of the company.
 - **name**: enter the full company name.
