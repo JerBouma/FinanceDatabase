@@ -364,7 +364,7 @@ class FinanceDatabase:
             case_sensitive (bool, optional): Case-sensitive search. Defaults to False.
             only_primary_listing (bool, optional): Only primary listings. Defaults to False.
             index (str | list[str], optional): Alias for symbol. A regex matches
-                ticker text and a list matches exact tickers.
+                ticker text and a list matches whole tickers.
             exclude_delisted (bool, optional): Exclude delisted entries. Defaults to True.
             as_pandas (bool, optional): Return pandas, else Polars. Defaults to True.
 
