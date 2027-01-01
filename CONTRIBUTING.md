@@ -177,4 +177,4 @@ The database files resides in the `Database` folder whereas the files that are l
 
 ## Updating the Package
 
-The files in the `financedatabase` folder are used to build the related package that allows you to search the database effectively. If you have any suggestions or improvements for this package, feel free to propose this in a Pull Request.
+The files in the `financedatabase` folder are used to build the related package that allows you to search the database effectively. New features go to the [Finance Toolkit](https://github.com/JerBouma/FinanceToolkit), which reads the same data. If you have a fix for this package, feel free to propose this in a Pull Request.

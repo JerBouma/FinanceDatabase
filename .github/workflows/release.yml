@@ -3,10 +3,9 @@ name: Release
 # Releases a version when its release PR (head branch feature/vX.Y.Z) is merged into main;
 # other PRs are ignored.
 # 1. Prepare: checks the versions, the tag, the notes and the "release" environment, and
-#    builds the package and financedatabase.mcpb. On an open release PR this is a dry run.
+#    builds the package. On an open release PR this is a dry run.
 # 2. Publish: after an approval on the "release" environment, uploads to PyPI, then creates
-#    the tag X.Y.Z and the release "FinanceDatabase X.Y.Z" (the PR description) with the bundle.
-# 3. MCP Registry: publishes server.json.
+#    the tag X.Y.Z and the release "FinanceDatabase X.Y.Z" (the PR description).
 # Every step skips what already exists, so a re-run continues where a failed run stopped.
 on:
   pull_request:
@@ -62,21 +61,6 @@ jobs:
         if: steps.release.outputs.release == 'true'
         run: uv build --out-dir dist/package
 
-      - name: Set up Node.js
-        if: steps.release.outputs.release == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: "22"
-
-      # The bundle installs financedatabase[mcp]==X.Y.Z from PyPI when it starts, so it can be
-      # built before the package is published.
-      - name: Build financedatabase.mcpb
-        if: steps.release.outputs.release == 'true'
-        run: |
-          npm install --global @anthropic-ai/mcpb@2.1.2
-          mcpb validate financedatabase/mcp_server/mcpb/manifest.json
-          bash financedatabase/mcp_server/mcpb/build-mcpb.sh
-
       - name: Upload the release files
         if: steps.release.outputs.release == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -84,7 +68,6 @@ jobs:
           name: release
           path: |
             dist/package/
-            dist/financedatabase.mcpb
             release-notes.md
           if-no-files-found: error
 
@@ -122,7 +105,7 @@ jobs:
           UV_PUBLISH_TOKEN: ${{ secrets.PYPI_TOKEN }}
         run: uv publish --trusted-publishing never --check-url https://pypi.org/simple/ dist/package/*
 
-      # The bundle and the MCP Registry point at this version, so wait until PyPI serves it.
+      # The release names this version, so wait until PyPI serves it.
       - name: Wait for the version on PyPI
         run: |
           for attempt in $(seq 1 60); do
@@ -139,23 +122,10 @@ jobs:
         run: |
           if gh release view "$VERSION" > /dev/null 2>&1; then
             gh release edit "$VERSION" --title "FinanceDatabase $VERSION" --notes-file release-notes.md
-            gh release upload "$VERSION" dist/financedatabase.mcpb --clobber
           else
-            gh release create "$VERSION" dist/financedatabase.mcpb \
+            gh release create "$VERSION" \
               --target "$SHA" \
               --title "FinanceDatabase $VERSION" \
               --notes-file release-notes.md \
               --latest
           fi
-
-  mcp-registry:
-    name: MCP Registry
-    needs: [prepare, publish]
-    # A release created with the workflow token doesn't start other workflows, so the
-    # registry workflow is called from here.
-    uses: ./.github/workflows/mcp_registry.yml
-    with:
-      ref: ${{ needs.prepare.outputs.version }}
-    permissions:
-      contents: read
-      id-token: write

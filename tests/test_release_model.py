@@ -15,16 +15,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_every_version_file_carries_the_same_version() -> None:
-    """Test that the package, lock, server.json and bundle all carry one version."""
+    """Test that the package and the lock file carry one version."""
     versions = get_file_versions(ROOT)
-    assert len(versions) >= 8
+    assert len(versions) == 2
     assert len(set(versions.values())) == 1, versions
 
 
 def test_release_branches_name_a_version() -> None:
     """Test that only feature/vX.Y.Z is a release branch."""
     assert BRANCH.fullmatch("feature/v2.5.2").group(1) == "2.5.2"
-    for branch in ("feature/v2.5", "feature/mcp-setup-paths", "v2.5.2"):
+    for branch in ("feature/v2.5", "feature/listing-files", "v2.5.2"):
         assert BRANCH.fullmatch(branch) is None
 
 
