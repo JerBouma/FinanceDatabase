@@ -66,6 +66,24 @@ def test_search_rows_ignores_unknown_columns(caplog) -> None:
     assert "unknown is not a valid column" in caplog.text
 
 
+@pytest.mark.parametrize(
+    ("query", "case_sensitive", "expected"),
+    [
+        (["Bank", "Energy"], True, ["AAA", "AAA.L", "BBB"]),
+        (["bank", "Energy"], True, ["BBB"]),
+        (["bank", "Energy"], False, ["AAA", "AAA.L", "BBB"]),
+        (["Beta Energy"], True, ["BBB"]),
+        (["B.nk"], True, []),
+    ],
+)
+def test_search_list_finds_text_within_values(query, case_sensitive, expected) -> None:
+    """Test that a list matches a part of the value, with and without case."""
+    result = query_model.search_rows(
+        FRAME, {"name": query}, FRAME.collect_schema().names(), case_sensitive
+    )
+    assert result.collect().get_column("symbol").to_list() == expected
+
+
 def test_get_sorted_options() -> None:
     """Test that options are sorted, unique and without missing values."""
     unique = query_model.get_unique_values(FRAME, ["sector", "name"])
@@ -79,3 +97,37 @@ def test_get_sorted_options() -> None:
         "Alpha Bank",
         "Beta Energy",
     ]
+
+
+@pytest.mark.parametrize(
+    "query, expected",
+    [(r"\.L$", ["AAA.L"]), (["AAA", "BBB"], ["AAA", "BBB"])],
+)
+def test_search_symbol_column(query, expected) -> None:
+    """The symbol column accepts a regex or a list of exact tickers like index."""
+    result = query_model.search_rows(
+        FRAME, {"symbol": query}, FRAME.collect_schema().names()
+    )
+    assert result.collect().get_column("symbol").to_list() == expected
+
+
+@pytest.mark.parametrize("key", ["symbol", "index"])
+@pytest.mark.parametrize(
+    "query, case_sensitive, expected",
+    [
+        (r"^aaa\.l$", False, ["AAA.L"]),
+        (r"^aaa\.l$", True, []),
+        ("^(?=.*bbb)", False, ["BBB"]),
+        (["aaa", "Bbb"], False, ["AAA", "BBB"]),
+        (["aaa", "BBB"], True, ["BBB"]),
+        (["aa"], False, []),
+        (pl.Series(["aaa", None]), False, ["AAA"]),
+        ([], False, []),
+    ],
+)
+def test_search_symbols_ignores_case(key, query, case_sensitive, expected) -> None:
+    """Test that symbols match in any case, unless the search is case-sensitive."""
+    result = query_model.search_rows(
+        FRAME, {key: query}, FRAME.collect_schema().names(), case_sensitive
+    )
+    assert result.collect().get_column("symbol").to_list() == expected

@@ -179,22 +179,26 @@ def search_rows(
         if key == "only_primary_listing":
             if value is True:
                 lazy = filter_primary_listings(lazy, symbol_column, primary_symbols)
-        elif key == "index":
-            if check_list_like(value):
+        elif key in ("index", symbol_column):
+            if not check_list_like(value):
+                lazy = lazy.filter(
+                    match_pattern(pl.col(symbol_column), value, case_sensitive)
+                )
+            elif case_sensitive:
                 lazy = lazy.filter(pl.col(symbol_column).is_in(list(value)))
             else:
-                lazy = lazy.filter(match_pattern(pl.col(symbol_column), value, True))
+                symbols = [symbol for symbol in value if symbol is not None]
+                lazy = filter_rows(lazy, symbol_column, symbols)
         elif key not in columns[1:]:
             logger.warning("%s is not a valid column.", key)
         elif isinstance(value, list):
-            if case_sensitive:
-                lazy = lazy.filter(pl.col(key).is_in(value))
-            else:
-                lowered = pl.col(key).str.to_lowercase()
-                hits = [lowered.str.contains(v.lower(), literal=True) for v in value]
-                lazy = lazy.filter(
-                    pl.any_horizontal(hits).fill_null(False) if hits else pl.lit(False)
-                )
+            text, terms = pl.col(key), value
+            if not case_sensitive:
+                text, terms = text.str.to_lowercase(), [v.lower() for v in value]
+            hits = [text.str.contains(term, literal=True) for term in terms]
+            lazy = lazy.filter(
+                pl.any_horizontal(hits).fill_null(False) if hits else pl.lit(False)
+            )
         else:
             lazy = lazy.filter(match_pattern(pl.col(key), value, case_sensitive))
 

@@ -86,7 +86,7 @@ def get_expected_search(obj: Any, **kwargs: Any) -> pd.DataFrame:
                 data = data[_get_primary_mask(obj, data)]
         elif key == "index":
             data = _select_rows(
-                data, [bool(re.search(value, str(s))) for s in data.index]
+                data, [bool(re.search(value, str(s), flags)) for s in data.index]
             )
         elif key in data.columns:
             if isinstance(value, list):

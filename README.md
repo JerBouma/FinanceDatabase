@@ -408,6 +408,8 @@ To run the server on your own machine instead, one command finds your clients' c
 uvx --from "financedatabase[mcp]" financedatabase-mcp-setup
 ```
 
+For Rovo CLI, choose `9` or append `--client rovo` to the command above. Setup writes a stdio entry to `~/.rovo/mcp.json` when `~/.rovo` exists. Otherwise, it prints the entry for you to add with `rovo mcp`.
+
 # Questions & Answers
 
 This section includes frequently asked questions. If you have any questions that are not answered here, consider creating an [Issue](https://github.com/JerBouma/FinanceDatabase/issues) or reach out to me via the contact details below.
