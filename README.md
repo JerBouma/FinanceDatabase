@@ -22,14 +22,14 @@ Some key statistics of the database:
 
 | | Asset class | Symbols | Exchanges | Coverage |
 | :-: | :-- | --: | --: | :-- |
-| 🏢 | **Equities** | 123,294 | 87 | 11 sectors · 75 industries · 119 countries |
-| 📦 | **ETFs** | 32,538 | 63 | 638 issuers · 32 categories |
+| 🏢 | **Equities** | 123,308 | 87 | 11 sectors · 75 industries · 119 countries |
+| 📦 | **ETFs** | 32,544 | 63 | 638 issuers · 32 categories |
 | 💼 | **Funds** | 57,761 | 29 | 1,534 fund families · 70 categories |
 | 📈 | **Indices** | 82,455 | 64 | 42 categories |
 | 💱 | **Currencies** | 2,516 | – | 177 currencies |
-| 🪙 | **Cryptocurrencies** | 6,257 | – | 754 coins · 12 quote currencies |
+| 🪙 | **Cryptocurrencies** | 6,289 | – | 758 coins · 12 quote currencies |
 | 🏦 | **Money Markets** | 1,225 | 4 | 131 fund families |
-| | **Total** | **306,046** | | |
+| | **Total** | **306,098** | | |
 
 <!-- STATISTICS:END -->
 
@@ -391,6 +391,8 @@ https://financetoolkit.jeroenbouma.com/mcp
 It is in [Claude's connector directory](https://claude.ai/directory/financetoolkit) and [ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6b23ddd0d210819196d330324292a37e). The other clients have a step-by-step guide on the [MCP page](https://www.jeroenbouma.com/projects/financetoolkit/mcp#installation). You sign in once with an [API key from FinancialModelingPrep](https://www.jeroenbouma.com/fmp), for which the free plan is enough. Searching the database uses none of the requests of that plan.
 
 The Finance Database also has an MCP server of its own, at `https://financedatabase.jeroenbouma.com/mcp`. It only searches the database and needs no API key or sign-in. It keeps working, but new features go to the Finance Toolkit server. Connect one of the two, so that your assistant doesn't have to choose between two servers with the same data.
+
+For Rovo CLI, choose `9` or append `--client rovo` to the command above. Setup writes a stdio entry to `~/.rovo/mcp.json` when `~/.rovo` exists. Otherwise, it prints the entry for you to add with `rovo mcp`.
 
 # Questions & Answers
 
