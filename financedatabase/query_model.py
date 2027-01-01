@@ -180,10 +180,15 @@ def search_rows(
             if value is True:
                 lazy = filter_primary_listings(lazy, symbol_column, primary_symbols)
         elif key in ("index", symbol_column):
-            if check_list_like(value):
+            if not check_list_like(value):
+                lazy = lazy.filter(
+                    match_pattern(pl.col(symbol_column), value, case_sensitive)
+                )
+            elif case_sensitive:
                 lazy = lazy.filter(pl.col(symbol_column).is_in(list(value)))
             else:
-                lazy = lazy.filter(match_pattern(pl.col(symbol_column), value, True))
+                symbols = [symbol for symbol in value if symbol is not None]
+                lazy = filter_rows(lazy, symbol_column, symbols)
         elif key not in columns[1:]:
             logger.warning("%s is not a valid column.", key)
         elif isinstance(value, list):

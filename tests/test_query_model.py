@@ -109,3 +109,25 @@ def test_search_symbol_column(query, expected) -> None:
         FRAME, {"symbol": query}, FRAME.collect_schema().names()
     )
     assert result.collect().get_column("symbol").to_list() == expected
+
+
+@pytest.mark.parametrize("key", ["symbol", "index"])
+@pytest.mark.parametrize(
+    "query, case_sensitive, expected",
+    [
+        (r"^aaa\.l$", False, ["AAA.L"]),
+        (r"^aaa\.l$", True, []),
+        ("^(?=.*bbb)", False, ["BBB"]),
+        (["aaa", "Bbb"], False, ["AAA", "BBB"]),
+        (["aaa", "BBB"], True, ["BBB"]),
+        (["aa"], False, []),
+        (pl.Series(["aaa", None]), False, ["AAA"]),
+        ([], False, []),
+    ],
+)
+def test_search_symbols_ignores_case(key, query, case_sensitive, expected) -> None:
+    """Test that symbols match in any case, unless the search is case-sensitive."""
+    result = query_model.search_rows(
+        FRAME, {key: query}, FRAME.collect_schema().names(), case_sensitive
+    )
+    assert result.collect().get_column("symbol").to_list() == expected
