@@ -9,6 +9,7 @@ import pandas as pd
 import polars as pl
 import pytest
 
+from financedatabase import listings_model
 from scripts.compression import compression_controller
 
 EQUITIES = {
@@ -123,3 +124,50 @@ def test_pandas_missing_strings_stay_out_of_categories(
     assert lists.filter(pl.col("category") == "currency").get_column(
         "values"
     ).item().to_list() == ["EUR", "USD"]
+
+
+def test_listings_follow_the_package(tmp_path: Path) -> None:
+    """Test that the listing files hold the primary listings the package gives."""
+    database, target = tmp_path / "database", tmp_path / "compression"
+    for asset_class in ["equities", "etfs"]:
+        (database / asset_class).mkdir(parents=True)
+    target.mkdir()
+    dutch = "".join(
+        f"D{i}.AS,Dutch {i},AMS,EUR,Netherlands,,False\n" for i in range(30)
+    )
+    german = "".join(f"G{i}.F,German {i},FRA,EUR,Germany,,False\n" for i in range(30))
+    header = "symbol,name,exchange,currency,country,isin,delisted\n"
+    asml = "ASML Holding,{},EUR,Netherlands,NL0010273215,False\n"
+    (database / "equities" / "AMS.csv").write_text(
+        f"{header}{dutch}ASML.AS,{asml.format('AMS')}"
+    )
+    (database / "equities" / "FRA.csv").write_text(
+        f"{header}{german}ASME.F,{asml.format('FRA')}"
+    )
+    (database / "etfs" / "AMS.csv").write_text(
+        "symbol,name,exchange,currency,isin,delisted\n"
+        "IWDA.AS,iShares World,AMS,EUR,IE00B4L5Y983,False\n"
+        "NA,iShares Other,AMS,EUR,,True\n"
+    )
+    compression_controller.update_listings(str(database), str(target))
+
+    equities = pd.read_csv(
+        target / "equities_listings.bz2", index_col=0, dtype=str, keep_default_na=False
+    )
+    assert list(equities.columns) == ["primary_listing", "listings"]
+    assert equities.loc["ASML.AS"].to_list() == ["True", "2"]
+    assert equities.loc["ASME.F"].to_list() == ["False", "2"]
+    lazy = pl.concat(
+        [
+            pl.read_csv(path, schema_overrides={"isin": pl.String})
+            for path in sorted((database / "equities").glob("*.csv"))
+        ]
+    ).lazy()
+    ranks = listings_model.get_listing_ranks(lazy, listings_model.get_main_venues(lazy))
+    primary = set(ranks.filter("primary_listing").get_column("symbol"))
+    assert set(equities.index[equities["primary_listing"] == "True"]) == primary
+
+    etfs = pd.read_csv(
+        target / "etfs_listings.bz2", index_col=0, dtype=str, keep_default_na=False
+    )
+    assert etfs.index.to_list() == ["IWDA.AS", "NA"]
