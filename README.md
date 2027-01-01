@@ -51,10 +51,10 @@ Before installation, consider starring the project on GitHub which helps others 
 
 <a href="https://github.com/JerBouma/FinanceDatabase" target="_blank"><img width="1353" alt="image" src="https://github.com/JerBouma/FinanceDatabase/assets/46355364/4132edde-72f9-4e32-adfe-8872207f46ff"></a>
 
-The FinanceDatabase is used through the [Finance Toolkit 🛠️](https://github.com/JerBouma/FinanceToolkit), version 2.5.0 or higher. It finds the instruments in this database and analyses them in the same package:
+The database is used through the [Finance Toolkit 🛠️](https://github.com/JerBouma/FinanceToolkit), which needs Python 3.11 or newer. It finds the instruments in this database and analyses them in the same package:
 
 ```
-pip install "financetoolkit>=2.5.0" -U
+pip install financetoolkit -U
 ```
 
 Then within Python use:
@@ -65,11 +65,11 @@ from financetoolkit import Discovery
 discovery = Discovery()
 ```
 
-No API key is needed to search and filter the database. Each asset class is downloaded once and kept on your computer, see [Questions & Answers](#questions--answers) for how that works. Do you use the `financedatabase` package? See [Moving from the financedatabase package](#moving-from-the-financedatabase-package).
+No API key is needed to search and filter the database. Each asset class is downloaded once and kept on your computer, see [Questions & Answers](#questions--answers) for how that works. If you use the `financedatabase` package, see [Moving from the financedatabase Package](#moving-from-the-financedatabase-package).
 
 # Functionality
 
-This section is an introduction to the FinanceDatabase. Search and filter the database in your browser with the Database Explorer, in Python with the Finance Toolkit as explained below, or in plain English from an AI assistant through the [MCP server](#mcp-server).
+This section is an introduction to the FinanceDatabase. Search and filter the database in your browser with the Database Explorer, then use the same selection in two ways: copy it as Python code (the Finance Toolkit, explained below), or ask for it in plain English through the [MCP server](#mcp-server) from Claude, ChatGPT or any MCP client.
 
 ___
 
@@ -149,7 +149,7 @@ Which returns:
 | Payments & Specialty Finance |            18 |  0.15   |
 | Consumer Lending             |             1 |  0.0083 |
 
-These are listings, so a company on ten exchanges counts ten times. Equities can be counted by `sector`, `industry_group`, `industry`, `country`, `market_cap_size` (Mega, Large, Mid, Small, Micro and Nano Cap), `exchange`, `market` and `currency`. **Try it in the Database Explorer [here](https://www.jeroenbouma.com/projects/financedatabase/explorer).**
+These are listings, so a company on ten exchanges counts ten times. Equities can be counted by `sector`, `industry_group`, `industry`, `country`, `market_cap_size` (Mega, Large, Mid, Small, Micro and Nano Cap), `exchange`, `market` and `currency`. **Try it in the [Database Explorer](https://www.jeroenbouma.com/projects/financedatabase/explorer).**
 
 ### Selecting Equities
 
@@ -213,7 +213,7 @@ This gives the following three companies:
 | ASM.AS   | ASM International N.V.           | Large Cap         | NL0000334118 |
 | BESI.AS  | BE Semiconductor Industries N.V. | Large Cap         | NL0012866412 |
 
-**Try it in the Database Explorer [here](https://www.jeroenbouma.com/projects/financedatabase/explorer).**
+**Try it in the [Database Explorer](https://www.jeroenbouma.com/projects/financedatabase/explorer).**
 
 ### Searching the Descriptions
 
@@ -226,7 +226,7 @@ discovery.get_stock_list(description="lithography", primary_only=True)
 
 This returns 28 companies, such as ASML, KLA Corporation (`KLAC`) and Canon (`7751.T`). Use `get_similar_stocks("ASML.AS")` to find the peers of a company, and `get_instrument_profile("ASML.AS")` for its full description, website and identifiers.
 
-### Exploring other Asset Classes
+### Exploring Other Asset Classes
 
 The other asset classes have a list of their own. For example, ETFs are selected on `category_group`, `category` and `family`.
 
@@ -256,13 +256,13 @@ And below all actively listed ETFs are divided over their category groups.
   <img alt="ETFs" src="https://raw.githubusercontent.com/JerBouma/FinanceDatabase/main/assets/readme/etfs-light.png">
 </picture>
 
-The other lists work in the same way: `get_index_list(description="semiconductor")` finds semiconductor indices such as `^SOX`, `get_crypto_list(cryptocurrency="ETH")` shows the currencies Ethereum is quoted in and `get_forex_list(base_currency="EUR")` the currency pairs of the euro. **Try it in the Database Explorer [here](https://www.jeroenbouma.com/projects/financedatabase/explorer).**
+The other lists work in the same way: `get_index_list(description="semiconductor")` finds semiconductor indices such as `^SOX`, `get_crypto_list(cryptocurrency="ETH")` shows the currencies Ethereum is quoted in and `get_forex_list(base_currency="EUR")` the currency pairs of the euro. **Try it in the [Database Explorer](https://www.jeroenbouma.com/projects/financedatabase/explorer).**
 
 ### From Selection to Analysis
 
 Every symbol in the database can be loaded into the rest of the [Finance Toolkit](https://github.com/JerBouma/FinanceToolkit), making it possible to do financial analysis on the instruments you've found.
 
-To be able to get started, you need to obtain an API Key from FinancialModelingPrep. This is used to gain access to 30+ years of financial statements, both annually and quarterly. Note that the Free plan is limited to 250 requests each day, 5 years of data, and only features companies listed on US exchanges.
+To be able to get started, you need to obtain an API Key from FinancialModelingPrep. This gives access to 30+ years of financial statements, both annual and quarterly. Note that the Free plan is limited to 250 requests each day, 5 years of data and only features companies listed on US exchanges.
 
 ___
 
@@ -338,9 +338,9 @@ And below these and other profitability ratios of ASML, each with its latest val
   <img alt="Ratios" src="https://raw.githubusercontent.com/JerBouma/FinanceDatabase/main/assets/readme/ratios-light.png">
 </picture>
 
-This works for the other asset classes too, such as the ETFs or cryptocurrencies you selected. **This is just a small snippet of what is available within the Finance Toolkit, see the GitHub page of the Finance Toolkit [here](https://github.com/JerBouma/FinanceToolkit) or the example Notebook [here](https://www.jeroenbouma.com/projects/financetoolkit/getting-started) for more information.**
+This works for the other asset classes too, such as the ETFs or cryptocurrencies you selected. **This is just a small snippet of what is available within the Finance Toolkit. For more information, see [the Finance Toolkit page](https://github.com/JerBouma/FinanceToolkit) or [the example Notebook](https://www.jeroenbouma.com/projects/financetoolkit/getting-started).**
 
-### Moving from the financedatabase package
+### Moving from the financedatabase Package
 
 The `financedatabase` package is succeeded by the Finance Toolkit, which reads the same data. The package keeps working for existing code, but new features go to the Finance Toolkit.
 
@@ -362,7 +362,7 @@ The `financedatabase` package is succeeded by the Finance Toolkit, which reads t
 
 The columns have other names too, such as `Name` instead of `name`. Searching with regular expressions or within one chosen column, Polars output, funds and money markets are not in the Finance Toolkit. For those, use the `financedatabase` package or read the files directly.
 
-### Reading the files directly
+### Reading the Files Directly
 
 The database is a set of files that any program can read. The folder [`database`](database) has the CSV files per exchange, and [`compression`](compression) one compressed CSV per asset class:
 
@@ -387,9 +387,9 @@ To use the database from an AI assistant, connect the [Finance Toolkit MCP serve
 https://financetoolkit.jeroenbouma.com/mcp
 ```
 
-It is in [Claude's connector directory](https://claude.ai/directory/financetoolkit) and [ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6b23ddd0d210819196d330324292a37e). The other clients have a step-by-step guide on the [MCP page](https://www.jeroenbouma.com/projects/financetoolkit/mcp#installation). You sign in once with an [API key from FinancialModelingPrep](https://www.jeroenbouma.com/fmp), for which the free plan is enough.
+It is in [Claude's connector directory](https://claude.ai/directory/financetoolkit) and [ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6b23ddd0d210819196d330324292a37e). The other clients have a step-by-step guide on the [MCP page](https://www.jeroenbouma.com/projects/financetoolkit/mcp#installation). You sign in once with an [API key from FinancialModelingPrep](https://www.jeroenbouma.com/fmp), for which the free plan is enough. Searching the database uses none of the requests of that plan.
 
-The Finance Toolkit server replaces the separate Finance Database MCP server, which is no longer part of this repository. Do you still use that one? Then switch to the address above.
+The database used to have an MCP server of its own. The Finance Toolkit server replaces it and searches the same data. If you still use the separate server, add the Finance Toolkit server with the URL above and remove the old one from your assistant, so that it doesn't have to choose between two servers with the same data.
 
 # Questions & Answers
 
