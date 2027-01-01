@@ -187,14 +187,13 @@ def search_rows(
         elif key not in columns[1:]:
             logger.warning("%s is not a valid column.", key)
         elif isinstance(value, list):
-            if case_sensitive:
-                lazy = lazy.filter(pl.col(key).is_in(value))
-            else:
-                lowered = pl.col(key).str.to_lowercase()
-                hits = [lowered.str.contains(v.lower(), literal=True) for v in value]
-                lazy = lazy.filter(
-                    pl.any_horizontal(hits).fill_null(False) if hits else pl.lit(False)
-                )
+            text, terms = pl.col(key), value
+            if not case_sensitive:
+                text, terms = text.str.to_lowercase(), [v.lower() for v in value]
+            hits = [text.str.contains(term, literal=True) for term in terms]
+            lazy = lazy.filter(
+                pl.any_horizontal(hits).fill_null(False) if hits else pl.lit(False)
+            )
         else:
             lazy = lazy.filter(match_pattern(pl.col(key), value, case_sensitive))
 
