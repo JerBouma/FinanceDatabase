@@ -1,3 +1,4 @@
+<!-- mcp-name: io.github.JerBouma/financedatabase -->
 [![FinanceDatabase](https://user-images.githubusercontent.com/46355364/220746807-669cdbc1-ac67-404c-b0bb-4a3d67d9931f.jpg)](https://github.com/JerBouma/FinanceDatabase)
 
 [![GitHub Sponsors](https://img.shields.io/badge/Sponsor_this_Project-grey?logo=github)](https://github.com/sponsors/JerBouma)
@@ -389,7 +390,7 @@ https://financetoolkit.jeroenbouma.com/mcp
 
 It is in [Claude's connector directory](https://claude.ai/directory/financetoolkit) and [ChatGPT's plugin directory](https://chatgpt.com/plugins/plugin_asdk_app_6b23ddd0d210819196d330324292a37e). The other clients have a step-by-step guide on the [MCP page](https://www.jeroenbouma.com/projects/financetoolkit/mcp#installation). You sign in once with an [API key from FinancialModelingPrep](https://www.jeroenbouma.com/fmp), for which the free plan is enough. Searching the database uses none of the requests of that plan.
 
-The database used to have an MCP server of its own. The Finance Toolkit server replaces it and searches the same data. If you still use the separate server, add the Finance Toolkit server with the URL above and remove the old one from your assistant, so that it doesn't have to choose between two servers with the same data.
+The Finance Database also has an MCP server of its own, at `https://financedatabase.jeroenbouma.com/mcp`. It only searches the database and needs no API key or sign-in. It keeps working, but new features go to the Finance Toolkit server. Connect one of the two, so that your assistant doesn't have to choose between two servers with the same data.
 
 # Questions & Answers
 

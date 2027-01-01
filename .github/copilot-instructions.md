@@ -1,6 +1,6 @@
 # Review instructions
 
-The FinanceDatabase is a database of 300,000+ categorised financial symbols (`database/`), and the `financedatabase` Python package that reads it. Users are pointed to the Finance Toolkit, which reads the files in `compression/`, so their paths and columns have to stay the same. Review for correctness first, then data quality, then clarity. Keep comments short and concrete, and say what to change.
+The FinanceDatabase is a database of 300,000+ categorised financial symbols (`database/`), the `financedatabase` Python package that serves it, and an MCP server (`financedatabase/mcp_server/`). Review for correctness first, then data quality, then clarity. Keep comments short and concrete, and say what to change.
 
 ## Skip
 
@@ -23,9 +23,10 @@ The FinanceDatabase is a database of 300,000+ categorised financial symbols (`da
 ## Package (`financedatabase/`)
 
 - Keep the public API stable: `fd.Equities()`, `fd.ETFs()`, `fd.Indices()`, `fd.Currencies()`, `fd.Cryptos()`, their `select`, `search` and `show_options`, `fd.show_options`, and `get_primary_symbols`. A rename or a changed default breaks users and the website's explorer.
-- Funds and money markets are retired: they stay in the package with a warning.
+- Funds and money markets are retired: they stay in the package with a warning and aren't served by the MCP server.
 - Rules come from the data (frequencies, ISIN or name links, a few named thresholds), not from hard-coded lists of exchanges, names or exceptions.
 - Code layout: a `helpers.py`, `*_model.py` files and one `*_controller.py` per folder. Function names start with a verb, and docstrings are short Google-style ones.
+- MCP tool texts live in `financedatabase/mcp_server/config.yaml`. Invalid input raises an `InvalidInputError` that names the valid values.
 
 ## Scripts and CI (`scripts/`, `.github/workflows/`)
 
@@ -35,4 +36,4 @@ The FinanceDatabase is a database of 300,000+ categorised financial symbols (`da
 
 ## Tests
 
-- A behaviour change comes with a test in `tests/`, named after the module it tests. Tests use small made-up frames, not the full database.
+- A behaviour change comes with a test in `tests/`, named after the module it tests. Tests use small made-up frames, not the full database, and MCP tools are tested through `mcp.call_tool`.

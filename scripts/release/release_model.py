@@ -12,6 +12,9 @@ import urllib.request
 from pathlib import Path
 
 BRANCH = re.compile(r"feature/v(\d+\.\d+\.\d+)")
+BUNDLE = Path("financedatabase") / "mcp_server" / "mcpb"
+PIN = "financedatabase[mcp]=="
+CLAUDE_PLUGIN = Path("plugins") / "claude" / ".claude-plugin" / "plugin.json"
 
 
 def get_file_versions(root: Path) -> dict[str, str]:
@@ -22,19 +25,37 @@ def get_file_versions(root: Path) -> dict[str, str]:
         root (Path): The repository root.
 
     Returns:
-        dict[str, str]: The version per file.
+        dict[str, str]: The version per file (and place in it).
     """
     project = tomllib.loads((root / "pyproject.toml").read_text())["project"]
+    server = json.loads((root / "server.json").read_text())
+    bundle = tomllib.loads((root / BUNDLE / "pyproject.toml").read_text())["project"]
     lock = tomllib.loads((root / "uv.lock").read_text())
 
-    return {
+    versions = {
         "pyproject.toml": project["version"],
         "uv.lock": next(
             package["version"]
             for package in lock["package"]
             if package["name"] == "financedatabase"
         ),
+        "server.json version": server["version"],
+        "plugins/claude/plugin.json": json.loads((root / CLAUDE_PLUGIN).read_text())[
+            "version"
+        ],
+        "mcpb/manifest.json": json.loads((root / BUNDLE / "manifest.json").read_text())[
+            "version"
+        ],
+        "mcpb/pyproject.toml version": bundle["version"],
+        "mcpb/pyproject.toml financedatabase[mcp] pin": next(
+            (dep[len(PIN) :] for dep in bundle["dependencies"] if dep.startswith(PIN)),
+            "missing",
+        ),
     }
+    for index, package in enumerate(server["packages"]):
+        versions[f"server.json packages[{index}]"] = package["version"]
+
+    return versions
 
 
 def get_tag_commit(root: Path, version: str) -> str:

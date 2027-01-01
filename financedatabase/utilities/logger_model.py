@@ -24,7 +24,7 @@ def setup_logger(log_level: int | str = logging.INFO) -> logging.Logger:
         logger.setLevel(log_level)
 
     if not logger.handlers:
-        # stderr keeps log messages out of a program's own output.
+        # stdout is reserved for JSON-RPC under the MCP stdio transport.
         console_handler = logging.StreamHandler(sys.stderr)
         console_handler.setFormatter(
             logging.Formatter(

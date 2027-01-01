@@ -1,0 +1,43 @@
+# This file is meant for deploying the MCP server using Docker Compose. This, together with
+# the Dockerfile, makes it possible to create a localhost deployment of the MCP server,
+# which can be used for testing and development purposes or for running on a server.
+#
+# Start with `docker compose up -d`; the server listens on http://localhost:8000/mcp.
+
+services:
+  finance-database-mcp:
+    build: .
+    restart: unless-stopped
+    # Request logs stay in three files of at most 10 MB and go when the container is recreated.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    ports:
+      - "8000:8000"
+    environment:
+      MCP_TRANSPORT: streamable-http
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8000"
+      FINANCEDATABASE_CACHE_DIR: /data/financedatabase
+      # Usage statistics at /stats, off unless FD_MCP_ANALYTICS=1 (set it in a .env file
+      # next to this one on the hosted server). They are kept in the cache volume.
+      FD_MCP_ANALYTICS: "${FD_MCP_ANALYTICS:-0}"
+      # Optional secret users are hashed with; without it one is kept in the volume.
+      FD_MCP_SECRET_KEY: "${FD_MCP_SECRET_KEY:-}"
+      # The token of OpenAI's domain verification, served at /.well-known/openai-apps-challenge
+      # while it is set (the server reads it at start).
+      FD_MCP_OPENAI_APPS_CHALLENGE: "${FD_MCP_OPENAI_APPS_CHALLENGE:-}"
+    volumes:
+      # Keeps the downloaded database across restarts, so it isn't fetched again.
+      - fd_cache:/data/financedatabase
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  fd_cache:
