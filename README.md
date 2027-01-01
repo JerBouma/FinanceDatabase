@@ -24,14 +24,14 @@ Some key statistics of the database:
 
 | | Asset class | Symbols | Exchanges | Coverage |
 | :-: | :-- | --: | --: | :-- |
-| 🏢 | **Equities** | 123,294 | 87 | 11 sectors · 75 industries · 119 countries |
-| 📦 | **ETFs** | 32,538 | 63 | 638 issuers · 32 categories |
+| 🏢 | **Equities** | 123,308 | 87 | 11 sectors · 75 industries · 119 countries |
+| 📦 | **ETFs** | 32,544 | 63 | 638 issuers · 32 categories |
 | 💼 | **Funds** | 57,761 | 29 | 1,534 fund families · 70 categories |
 | 📈 | **Indices** | 82,455 | 64 | 42 categories |
 | 💱 | **Currencies** | 2,516 | – | 177 currencies |
-| 🪙 | **Cryptocurrencies** | 6,257 | – | 754 coins · 12 quote currencies |
+| 🪙 | **Cryptocurrencies** | 6,289 | – | 758 coins · 12 quote currencies |
 | 🏦 | **Money Markets** | 1,225 | 4 | 131 fund families |
-| | **Total** | **306,046** | | |
+| | **Total** | **306,098** | | |
 
 <!-- STATISTICS:END -->
 
